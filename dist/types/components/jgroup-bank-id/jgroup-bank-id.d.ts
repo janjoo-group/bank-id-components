@@ -63,6 +63,12 @@ export declare class JgroupBankId {
     private get shouldRenderQrImage();
     private get shouldRenderAppInProgressMessage();
     private get shouldRenderStatusHint();
+    /**
+     * The flow's own text for the hint code, else the code's, else BankID's
+     * generic one for the status: BankID adds hint codes without notice and
+     * asks for RFA21 while pending and RFA22 when failed - never the key.
+     */
+    private get statusHintMessage();
     private get shouldRenderStartButtons();
     /** Actions */
     private startOnAnotherDevice;

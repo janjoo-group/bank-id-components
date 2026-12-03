@@ -115,7 +115,7 @@ export class JgroupBankId {
         // With block, the column is the container's full width instead.
         h("div", { class: this.block ? 'grid' : 'grid justify-center' }, h(StartButton, { isOutlined: false, block: this.block, rounded: this.rounded, onClick: this.init, isLoading: this.isStarting && !this.isStartingOnAnotherDevice, text: this.flowType === 'qr' && !this.isStartingOnAnotherDevice
                 ? this.t('start-qr')
-                : this.t('start-app') }), this.isMobileOrTablet && (h("div", { class: 'mt-4' }, h(StartButton, { isOutlined: true, rounded: this.rounded, onClick: this.startOnAnotherDevice, isLoading: this.isStarting && this.isStartingOnAnotherDevice, text: this.t('start-qr-another-device') }))))), this.shouldRenderStatusHint && (h(Alert, { message: this.t(`hintcode-${this.flowType}-${this.statusHintCode || 'unknown'}`, `hintcode-${this.statusHintCode || 'unknown'}`), type: this.status === 'failed' ? 'error' : 'info', tryAgainButtonText: this.t('try-again'), onTryAgainButtonClick: this.reset, darkTheme: this.darkTheme })), this.shouldRenderQrImage && (h("div", { class: 'w-fit mx-auto mb-4 p-3 rounded-xl animate-fade border bg-[color:var(--jbid-qr-background)] border-[color:var(--jbid-qr-border)]' }, h("img", { src: (_a = this.qrCodeImageUrl) !== null && _a !== void 0 ? _a : undefined, alt: this.t('qr-code-alt'), class: 'block rounded-lg' }))), this.shouldRenderAppInProgressMessage && (h("p", { "data-test-id": 'app-in-progress-message', "aria-live": 'polite', class: 'text-center animate-fade' }, this.t('app-in-progress'))), this.shouldRenderCancelButton && (h("p", { class: 'text-center animate-fade' }, h(CancelButton, { onClick: this.cancel, text: this.t('cancel'), isLoading: this.isCancelling })))));
+                : this.t('start-app') }), this.isMobileOrTablet && (h("div", { class: 'mt-4' }, h(StartButton, { isOutlined: true, rounded: this.rounded, onClick: this.startOnAnotherDevice, isLoading: this.isStarting && this.isStartingOnAnotherDevice, text: this.t('start-qr-another-device') }))))), this.shouldRenderStatusHint && (h(Alert, { message: this.statusHintMessage, type: this.status === 'failed' ? 'error' : 'info', tryAgainButtonText: this.t('try-again'), onTryAgainButtonClick: this.reset, darkTheme: this.darkTheme })), this.shouldRenderQrImage && (h("div", { class: 'w-fit mx-auto mb-4 p-3 rounded-xl animate-fade border bg-[color:var(--jbid-qr-background)] border-[color:var(--jbid-qr-border)]' }, h("img", { src: (_a = this.qrCodeImageUrl) !== null && _a !== void 0 ? _a : undefined, alt: this.t('qr-code-alt'), class: 'block rounded-lg' }))), this.shouldRenderAppInProgressMessage && (h("p", { "data-test-id": 'app-in-progress-message', "aria-live": 'polite', class: 'text-center animate-fade' }, this.t('app-in-progress'))), this.shouldRenderCancelButton && (h("p", { class: 'text-center animate-fade' }, h(CancelButton, { onClick: this.cancel, text: this.t('cancel'), isLoading: this.isCancelling })))));
     }
     /** Computed */
     get shouldRenderCancelButton() {
@@ -138,6 +138,19 @@ export class JgroupBankId {
     }
     get shouldRenderStatusHint() {
         return this.statusHintCode !== null && this.isInProgress !== null;
+    }
+    /**
+     * The flow's own text for the hint code, else the code's, else BankID's
+     * generic one for the status: BankID adds hint codes without notice and
+     * asks for RFA21 while pending and RFA22 when failed - never the key.
+     */
+    get statusHintMessage() {
+        var _a;
+        const generic = this.status === 'pending' ? 'hintcode-pending' : 'hintcode-unknown';
+        const code = (_a = this.statusHintCode) !== null && _a !== void 0 ? _a : '';
+        return code === ''
+            ? this.t(generic)
+            : this.t(`hintcode-${this.flowType}-${code}`, `hintcode-${code}`, generic);
     }
     get shouldRenderStartButtons() {
         return (!this.isInProgress &&

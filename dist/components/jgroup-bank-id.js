@@ -2961,20 +2961,34 @@ const sweJson = {
 	"qr-code-alt": "QR-kod, skanna med BankID-appen för att identifiera dig",
 	"app-in-progress": "Fortsätt i BankID-appen...",
 	"hintcode-app-starting": "Försöker starta BankID-appen...",
+	"hintcode-pending": "En identifiering eller underskrift pågår.",
+	"hintcode-app-outstandingTransaction": "Försöker starta BankID-appen.",
 	"hintcode-qr-outstandingTransaction": "Starta BankID-appen och tryck på QR-ikonen. Skanna sedan QR-koden nedan.",
+	"hintcode-noClient": "Starta BankID-appen.",
+	"hintcode-qr-noClient": "Starta BankID-appen och tryck på QR-ikonen. Skanna sedan QR-koden nedan.",
+	"hintcode-app-started": "Söker efter BankID. Säkerställ att du har ett giltigt BankID på den här enheten.",
 	"hintcode-qr-started": "Starta BankID-appen och tryck på QR-ikonen. Skanna sedan QR-koden nedan.",
-	"hintcode-userSign": "Skriv din säkerhetskod i BankID- appen och välj Identifiera eller Skriv under.",
+	"hintcode-userSign": "Skriv in din säkerhetskod i BankID-appen och välj Identifiera eller Skriv under.",
+	"hintcode-userMrtd": "Fotografera och läs av din ID-handling med BankID-appen.",
+	"hintcode-userFace": "Gör en ansiktsigenkänning i BankID-appen.",
+	"hintcode-userStepUp": "Välj hur du vill bekräfta din identitet i BankID-appen.",
 	"hintcode-unknown": "Något gick fel. Försök igen.",
+	"hintcode-expiredTransaction": "BankID-appen svarar inte. Kontrollera att den är startad och att du har internetanslutning. Försök sedan igen.",
+	"hintcode-certificateErr": "Ditt BankID är för gammalt eller spärrat. Använd ett annat BankID eller skaffa ett nytt hos din bank.",
 	"hintcode-userCancel": "Åtgärden avbröts.",
-	"hintcode-startFailed": "BankID-appen verkar inte finnas i din dator eller telefon. Installera den och skaffa ett BankID hos din internetbank. Installera appen från din appbutik eller https://install.bankid.com.",
-	"hintcode-qr-startFailed": "Skanningen misslyckades. Starta BankID-appen och skanna QR koden. Kontrollera att appen är uppdaterad. Om du inte har appen måste du installera den och skaffa ett BankID hos din internetbank. Installera appen från din appbutik eller https://install.bankid.com.",
-	"hintcode-expiredTransaction": "BankID-appen svarar inte. Kontrollera att den är startad och att du har internetanslutning. Om du inte har något giltigt BankID kan du skaffa det hos din bank. Försök sedan igen.",
-	"hintcode-certificateErr": "Det BankID du försöker använda är för gammalt eller spärrat. Använd ett annat BankID eller skaffa ett nytt hos din internetbank.",
-	"hintcode-alreadyInProgress": "En identifiering eller underskrift för det här personnumret är redan påbörjad. Försök igen.",
+	"hintcode-cancelled": "Åtgärden avbröts. Försök igen.",
+	"hintcode-startFailed": "Du verkar inte ha BankID-appen/programmet. Installera den och skaffa ett BankID hos din bank.",
+	"hintcode-qr-startFailed": "Misslyckades att läsa av QR-koden. Starta BankID-appen och läs av QR-koden.",
+	"hintcode-notSupportedByUserApp": "Din BankID-app behöver uppdateras. Uppdatera den och försök igen.",
+	"hintcode-mrtdVerificationFailed": "Kontrollen av din ID-handling misslyckades. Försök igen.",
+	"hintcode-facialRecognitionFailed": "Ansiktsigenkänningen misslyckades. Försök igen.",
+	"hintcode-nfcNotSupportedByDevice": "Din enhet saknar den läsare som behövs för att kontrollera ID-handlingar.",
+	"hintcode-multipleBankIdsOnDevice": "Du har flera BankID på din enhet. Du behöver radera alla utom ett BankID för att kunna slutföra identifieringen. Det gör du under Meny - Inställningar i din BankID-app.",
+	"hintcode-stepUpFailed": "Bekräftelsen av din identitet misslyckades. Försök igen.",
+	"hintcode-alreadyInProgress": "En identifiering eller underskrift pågår redan för ditt personnummer. Försök igen.",
 	"hintcode-requestTimeout": "Något gick fel. Försök igen.",
 	"hintcode-maintenance": "Något gick fel. Försök igen.",
-	"hintcode-internalError": "Något gick fel. Försök igen.",
-	"hintcode-userMrtd": "Fotografera och läs av din ID-handling med BankID-appen."
+	"hintcode-internalError": "Något gick fel. Försök igen."
 };
 
 const htmlLang = "en";
@@ -2993,20 +3007,34 @@ const engJson = {
 	"qr-code-alt": "QR code, scan it with the BankID app to identify yourself",
 	"app-in-progress": "Continue in the BankID app...",
 	"hintcode-app-starting": "Trying to start the BankID app...",
+	"hintcode-pending": "An identification or signing is in progress.",
+	"hintcode-app-outstandingTransaction": "Trying to start your BankID app.",
 	"hintcode-qr-outstandingTransaction": "Start the BankID app and scan the QR code.",
+	"hintcode-noClient": "Start your BankID app.",
+	"hintcode-qr-noClient": "Start the BankID app and scan the QR code.",
+	"hintcode-app-started": "Searching for BankID. Make sure you have a valid BankID on this device.",
 	"hintcode-qr-started": "Start the BankID app and scan the QR code.",
 	"hintcode-userSign": "Enter your security code in the BankID app and select Identify or Sign.",
+	"hintcode-userMrtd": "Take a photo of, and scan, your ID document with the BankID app.",
+	"hintcode-userFace": "Perform facial recognition in your BankID app.",
+	"hintcode-userStepUp": "Select how to confirm your identity in your BankID app.",
 	"hintcode-unknown": "Something went wrong. Please try again.",
-	"hintcode-userCancel": "Action cancelled.",
-	"hintcode-startFailed": "The BankID app couldn't be found on your computer or mobile device. Please install it and get a BankID from your internet bank. Install the app from your app store or https://install.bankid.com.",
-	"hintcode-qr-startFailed": "The scan failed. Start the BankID app and scan the QR code. Check that the BankID app is up to date. If you don't have the BankID app, you need to install it and get a BankID from your internet bank. Install the app from your app store or https://install.bankid.com.",
-	"hintcode-expiredTransaction": "The BankID app is not responding. Please check that the program is started and that you have internet access. If you don't have a valid BankID you can get one from your bank. Try again.",
-	"hintcode-certificateErr": "The BankID you are trying to use is revoked or too old. Please use a different BankID or get a new one from your internet bank.",
-	"hintcode-alreadyInProgress": "An identification or signing for this personal number is already started. Please try again.",
+	"hintcode-expiredTransaction": "The BankID app is not responding. Please check that it’s started and that you have internet access. Try again.",
+	"hintcode-certificateErr": "Your BankID is blocked or too old. Please use another BankID or get a new one from your bank.",
+	"hintcode-userCancel": "The action was cancelled.",
+	"hintcode-cancelled": "The action was cancelled. Please try again.",
+	"hintcode-startFailed": "You don't seem to have the BankID app/program. Please install it and get a BankID from your bank.",
+	"hintcode-qr-startFailed": "Failed to scan the QR code. Start the BankID app and scan the QR code.",
+	"hintcode-notSupportedByUserApp": "Your BankID app needs to be updated. Please update it and try again.",
+	"hintcode-mrtdVerificationFailed": "The verification of your ID document failed. Please try again.",
+	"hintcode-facialRecognitionFailed": "The facial recognition failed. Please try again.",
+	"hintcode-nfcNotSupportedByDevice": "Your device doesn’t have the reader needed to verify ID documents.",
+	"hintcode-multipleBankIdsOnDevice": "You have several BankID on your device. You need to delete all but one BankID to be able to complete the identification. This is done under Menu - Settings in your BankID app.",
+	"hintcode-stepUpFailed": "The verification of your identity failed. Please try again.",
+	"hintcode-alreadyInProgress": "An identification or signature is already in progress for your personal identity number. Please try again.",
 	"hintcode-requestTimeout": "Something went wrong. Please try again.",
 	"hintcode-maintenance": "Something went wrong. Please try again.",
-	"hintcode-internalError": "Something went wrong. Please try again.",
-	"hintcode-userMrtd": "Process your machine-readable travel document using the BankID app."
+	"hintcode-internalError": "Something went wrong. Please try again."
 };
 
 const translationSets = [sweJson, engJson];
@@ -9004,7 +9032,7 @@ const JgroupBankId$1 = /*@__PURE__*/ proxyCustomElement(class JgroupBankId exten
         // With block, the column is the container's full width instead.
         h("div", { class: this.block ? 'grid' : 'grid justify-center' }, h(StartButton, { isOutlined: false, block: this.block, rounded: this.rounded, onClick: this.init, isLoading: this.isStarting && !this.isStartingOnAnotherDevice, text: this.flowType === 'qr' && !this.isStartingOnAnotherDevice
                 ? this.t('start-qr')
-                : this.t('start-app') }), this.isMobileOrTablet && (h("div", { class: 'mt-4' }, h(StartButton, { isOutlined: true, rounded: this.rounded, onClick: this.startOnAnotherDevice, isLoading: this.isStarting && this.isStartingOnAnotherDevice, text: this.t('start-qr-another-device') }))))), this.shouldRenderStatusHint && (h(Alert, { message: this.t(`hintcode-${this.flowType}-${this.statusHintCode || 'unknown'}`, `hintcode-${this.statusHintCode || 'unknown'}`), type: this.status === 'failed' ? 'error' : 'info', tryAgainButtonText: this.t('try-again'), onTryAgainButtonClick: this.reset, darkTheme: this.darkTheme })), this.shouldRenderQrImage && (h("div", { class: 'w-fit mx-auto mb-4 p-3 rounded-xl animate-fade border bg-[color:var(--jbid-qr-background)] border-[color:var(--jbid-qr-border)]' }, h("img", { src: (_a = this.qrCodeImageUrl) !== null && _a !== void 0 ? _a : undefined, alt: this.t('qr-code-alt'), class: 'block rounded-lg' }))), this.shouldRenderAppInProgressMessage && (h("p", { "data-test-id": 'app-in-progress-message', "aria-live": 'polite', class: 'text-center animate-fade' }, this.t('app-in-progress'))), this.shouldRenderCancelButton && (h("p", { class: 'text-center animate-fade' }, h(CancelButton, { onClick: this.cancel, text: this.t('cancel'), isLoading: this.isCancelling })))));
+                : this.t('start-app') }), this.isMobileOrTablet && (h("div", { class: 'mt-4' }, h(StartButton, { isOutlined: true, rounded: this.rounded, onClick: this.startOnAnotherDevice, isLoading: this.isStarting && this.isStartingOnAnotherDevice, text: this.t('start-qr-another-device') }))))), this.shouldRenderStatusHint && (h(Alert, { message: this.statusHintMessage, type: this.status === 'failed' ? 'error' : 'info', tryAgainButtonText: this.t('try-again'), onTryAgainButtonClick: this.reset, darkTheme: this.darkTheme })), this.shouldRenderQrImage && (h("div", { class: 'w-fit mx-auto mb-4 p-3 rounded-xl animate-fade border bg-[color:var(--jbid-qr-background)] border-[color:var(--jbid-qr-border)]' }, h("img", { src: (_a = this.qrCodeImageUrl) !== null && _a !== void 0 ? _a : undefined, alt: this.t('qr-code-alt'), class: 'block rounded-lg' }))), this.shouldRenderAppInProgressMessage && (h("p", { "data-test-id": 'app-in-progress-message', "aria-live": 'polite', class: 'text-center animate-fade' }, this.t('app-in-progress'))), this.shouldRenderCancelButton && (h("p", { class: 'text-center animate-fade' }, h(CancelButton, { onClick: this.cancel, text: this.t('cancel'), isLoading: this.isCancelling })))));
     }
     /** Computed */
     get shouldRenderCancelButton() {
@@ -9027,6 +9055,19 @@ const JgroupBankId$1 = /*@__PURE__*/ proxyCustomElement(class JgroupBankId exten
     }
     get shouldRenderStatusHint() {
         return this.statusHintCode !== null && this.isInProgress !== null;
+    }
+    /**
+     * The flow's own text for the hint code, else the code's, else BankID's
+     * generic one for the status: BankID adds hint codes without notice and
+     * asks for RFA21 while pending and RFA22 when failed - never the key.
+     */
+    get statusHintMessage() {
+        var _a;
+        const generic = this.status === 'pending' ? 'hintcode-pending' : 'hintcode-unknown';
+        const code = (_a = this.statusHintCode) !== null && _a !== void 0 ? _a : '';
+        return code === ''
+            ? this.t(generic)
+            : this.t(`hintcode-${this.flowType}-${code}`, `hintcode-${code}`, generic);
     }
     get shouldRenderStartButtons() {
         return (!this.isInProgress &&

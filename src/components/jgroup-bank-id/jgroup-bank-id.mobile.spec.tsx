@@ -176,6 +176,42 @@ describe('jgroup-bank-id: resuming the app flow after returning from the BankID 
     hrefSpy.mockRestore();
   });
 
+  // Regression test: the app flow had a translation for its own start
+  // ('starting') but none for the pending codes collect answers while the
+  // visitor is away in the app, so the alert showed the raw key. BankID's
+  // messages: RFA13 for an autostarted order, RFA1 when the app never got it.
+  it.each([
+    ['outstandingTransaction', 'Försöker starta BankID-appen.'],
+    ['noClient', 'Starta BankID-appen.'],
+  ])(
+    'shows the %s pending hint in words once back, not its translation key',
+    async (hintCode, message) => {
+      const { page, instance } = await newMobileAuthPage();
+      const hrefSpy = spyOnLocationHref();
+
+      mockPost.mockResolvedValueOnce({
+        data: { autoStartToken: 'token', transactionId: 'txn-1' },
+      });
+      await start(instance);
+
+      mockPost.mockResolvedValueOnce({
+        data: { status: 'pending', transactionId: 'txn-1', hintCode },
+      });
+      window.location.hash = '#initiated=true';
+      triggerVisibilityChange(instance);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      await page.waitForChanges();
+
+      const text = page.root!.shadowRoot!.textContent;
+      expect(text).toContain(message);
+      expect(text).not.toContain('hintcode-');
+
+      // Ends the pending loop before its next poll.
+      (instance as unknown as { isPolling: boolean }).isPolling = false;
+      hrefSpy.mockRestore();
+    },
+  );
+
   it('does not resume if the flow was never actually started', async () => {
     const { instance } = await newMobileAuthPage();
 

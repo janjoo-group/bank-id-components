@@ -213,10 +213,7 @@ export class JgroupBankId {
 
         {this.shouldRenderStatusHint && (
           <Alert
-            message={this.t(
-              `hintcode-${this.flowType}-${this.statusHintCode || 'unknown'}`,
-              `hintcode-${this.statusHintCode || 'unknown'}`,
-            )}
+            message={this.statusHintMessage}
             type={this.status === 'failed' ? 'error' : 'info'}
             tryAgainButtonText={this.t('try-again')}
             onTryAgainButtonClick={this.reset}
@@ -287,6 +284,20 @@ export class JgroupBankId {
 
   private get shouldRenderStatusHint() {
     return this.statusHintCode !== null && this.isInProgress !== null;
+  }
+
+  /**
+   * The flow's own text for the hint code, else the code's, else BankID's
+   * generic one for the status: BankID adds hint codes without notice and
+   * asks for RFA21 while pending and RFA22 when failed - never the key.
+   */
+  private get statusHintMessage() {
+    const generic = this.status === 'pending' ? 'hintcode-pending' : 'hintcode-unknown';
+    const code = this.statusHintCode ?? '';
+
+    return code === ''
+      ? this.t(generic)
+      : this.t(`hintcode-${this.flowType}-${code}`, `hintcode-${code}`, generic);
   }
 
   private get shouldRenderStartButtons() {

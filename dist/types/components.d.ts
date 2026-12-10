@@ -12,6 +12,10 @@ export namespace Components {
          */
         "authUrl": string;
         /**
+          * Sent as the Authorization header (e.g. "Bearer <token>") with every request to the auth/sign/collect/cancel endpoints, for backends that authenticate the widget with a token instead of a session cookie (for example inside an iframe, where third-party cookies are blocked).
+         */
+        "authorization"?: string;
+        /**
           * Auto-starts the flow immediately on mount, skipping the start button - desktop (qr flow) only.
          */
         "autoStartSingleOption": false;
@@ -134,6 +138,10 @@ declare namespace LocalJSX {
           * Endpoint that starts an authentication transaction - required when type is 'auth'.
          */
         "authUrl": string;
+        /**
+          * Sent as the Authorization header (e.g. "Bearer <token>") with every request to the auth/sign/collect/cancel endpoints, for backends that authenticate the widget with a token instead of a session cookie (for example inside an iframe, where third-party cookies are blocked).
+         */
+        "authorization"?: string;
         /**
           * Auto-starts the flow immediately on mount, skipping the start button - desktop (qr flow) only.
          */

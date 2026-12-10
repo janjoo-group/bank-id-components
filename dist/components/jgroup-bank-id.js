@@ -8940,6 +8940,7 @@ const JgroupBankId$1 = /*@__PURE__*/ proxyCustomElement(class JgroupBankId exten
         this.rounded = 'full';
         this.block = false;
         this.language = 'sv';
+        this.authorization = undefined;
         this.flowType = undefined;
         this.isMobileOrTablet = false;
         this.isStarting = false;
@@ -9232,7 +9233,11 @@ const JgroupBankId$1 = /*@__PURE__*/ proxyCustomElement(class JgroupBankId exten
     }
     async post(url) {
         try {
-            const response = await this.axios.post(url);
+            const response = this.authorization
+                ? await this.axios.post(url, undefined, {
+                    headers: { Authorization: this.authorization },
+                })
+                : await this.axios.post(url);
             return response.data;
         }
         catch (error) {
@@ -9263,6 +9268,7 @@ const JgroupBankId$1 = /*@__PURE__*/ proxyCustomElement(class JgroupBankId exten
         "rounded": [1],
         "block": [4],
         "language": [1],
+        "authorization": [1],
         "flowType": [32],
         "isMobileOrTablet": [32],
         "isStarting": [32],

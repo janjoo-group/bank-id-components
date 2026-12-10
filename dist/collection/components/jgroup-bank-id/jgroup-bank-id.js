@@ -23,6 +23,7 @@ export class JgroupBankId {
         this.rounded = 'full';
         this.block = false;
         this.language = 'sv';
+        this.authorization = undefined;
         this.flowType = undefined;
         this.isMobileOrTablet = false;
         this.isStarting = false;
@@ -315,7 +316,11 @@ export class JgroupBankId {
     }
     async post(url) {
         try {
-            const response = await this.axios.post(url);
+            const response = this.authorization
+                ? await this.axios.post(url, undefined, {
+                    headers: { Authorization: this.authorization },
+                })
+                : await this.axios.post(url);
             return response.data;
         }
         catch (error) {
@@ -515,6 +520,23 @@ export class JgroupBankId {
                 "attribute": "language",
                 "reflect": false,
                 "defaultValue": "'sv'"
+            },
+            "authorization": {
+                "type": "string",
+                "mutable": false,
+                "complexType": {
+                    "original": "string",
+                    "resolved": "string",
+                    "references": {}
+                },
+                "required": false,
+                "optional": true,
+                "docs": {
+                    "tags": [],
+                    "text": "Sent as the Authorization header (e.g. \"Bearer <token>\") with every request to the auth/sign/collect/cancel endpoints, for backends that authenticate the widget with a token instead of a session cookie (for example inside an iframe, where third-party cookies are blocked)."
+                },
+                "attribute": "authorization",
+                "reflect": false
             }
         };
     }

@@ -55,6 +55,8 @@ export class JgroupBankId {
   @Prop() readonly block = false;
   /** UI language for all widget copy. */
   @Prop() readonly language: 'sv' | 'en' = 'sv';
+  /** Sent as the Authorization header (e.g. "Bearer <token>") with every request to the auth/sign/collect/cancel endpoints, for backends that authenticate the widget with a token instead of a session cookie (for example inside an iframe, where third-party cookies are blocked). */
+  @Prop() readonly authorization?: string;
 
   /** Watchers for prop validation */
   @Watch('type')
@@ -500,7 +502,11 @@ export class JgroupBankId {
 
   private async post(url: string) {
     try {
-      const response = await this.axios.post(url);
+      const response = this.authorization
+        ? await this.axios.post(url, undefined, {
+            headers: { Authorization: this.authorization },
+          })
+        : await this.axios.post(url);
       return response.data;
     } catch (error) {
       console.error(`${this.TAG} request failed`, error);

@@ -256,3 +256,35 @@ describe('jgroup-bank-id: a missing required prop', () => {
     );
   });
 });
+
+describe('jgroup-bank-id: the authorization prop', () => {
+  it('sends it as the Authorization header with every request', async () => {
+    const page = await newSpecPage({
+      components: [JgroupBankId],
+      html: '<jgroup-bank-id type="auth" auth-url="/auth" collect-url="/collect" cancel-url="/cancel" authorization="Bearer abc"></jgroup-bank-id>',
+    });
+    const instance = page.rootInstance as InstanceType<typeof JgroupBankId>;
+
+    mockPost.mockResolvedValueOnce({ data: { autoStartToken: 'token', transactionId: 'txn-1' } });
+    mockPost.mockResolvedValueOnce({ data: { status: 'complete', transactionId: 'txn-1' } });
+
+    await start(instance);
+    await page.waitForChanges();
+
+    const headers = { headers: { Authorization: 'Bearer abc' } };
+    expect(mockPost).toHaveBeenNthCalledWith(1, '/auth', undefined, headers);
+    expect(mockPost).toHaveBeenNthCalledWith(2, '/collect', undefined, headers);
+  });
+
+  it('sends no extra options without it', async () => {
+    const { page, instance } = await newAuthPage();
+
+    mockPost.mockResolvedValueOnce({ data: { autoStartToken: 'token', transactionId: 'txn-1' } });
+    mockPost.mockResolvedValueOnce({ data: { status: 'complete', transactionId: 'txn-1' } });
+
+    await start(instance);
+    await page.waitForChanges();
+
+    expect(mockPost).toHaveBeenNthCalledWith(1, '/auth');
+  });
+});

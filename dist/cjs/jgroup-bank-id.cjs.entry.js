@@ -8942,6 +8942,7 @@ const JgroupBankId = class {
         this.rounded = 'full';
         this.block = false;
         this.language = 'sv';
+        this.authorization = undefined;
         this.flowType = undefined;
         this.isMobileOrTablet = false;
         this.isStarting = false;
@@ -9234,7 +9235,11 @@ const JgroupBankId = class {
     }
     async post(url) {
         try {
-            const response = await this.axios.post(url);
+            const response = this.authorization
+                ? await this.axios.post(url, undefined, {
+                    headers: { Authorization: this.authorization },
+                })
+                : await this.axios.post(url);
             return response.data;
         }
         catch (error) {

@@ -28,6 +28,8 @@ export declare class JgroupBankId {
     readonly block = false;
     /** UI language for all widget copy. */
     readonly language: 'sv' | 'en';
+    /** Sent as the Authorization header (e.g. "Bearer <token>") with every request to the auth/sign/collect/cancel endpoints, for backends that authenticate the widget with a token instead of a session cookie (for example inside an iframe, where third-party cookies are blocked). */
+    readonly authorization?: string;
     /** Watchers for prop validation */
     validateType(newValue: string): void;
     validateSignUrl(newValue: string): void;

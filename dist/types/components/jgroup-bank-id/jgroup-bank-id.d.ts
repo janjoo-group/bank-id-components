@@ -30,6 +30,8 @@ export declare class JgroupBankId {
     readonly language: 'sv' | 'en';
     /** Sent as the Authorization header (e.g. "Bearer <token>") with every request to the auth/sign/collect/cancel endpoints, for backends that authenticate the widget with a token instead of a session cookie (for example inside an iframe, where third-party cookies are blocked). */
     readonly authorization?: string;
+    /** Remembers a started transaction in this tab (sessionStorage) and resumes it after a page reload - polling the same transaction instead of starting a new one. Off by default. */
+    readonly resume = false;
     /** Watchers for prop validation */
     validateType(newValue: string): void;
     validateSignUrl(newValue: string): void;
@@ -55,6 +57,8 @@ export declare class JgroupBankId {
     private propsValidationErrorMessage;
     private isPolling;
     private currentTransactionId;
+    private isResumed;
+    private static readonly RESUME_MAX_AGE_MS;
     private t;
     /** Lifecycle */
     componentWillLoad(): void;
@@ -82,6 +86,11 @@ export declare class JgroupBankId {
     private pollCollect;
     private cancel;
     private reset;
+    /** Remembering a started transaction across a reload (the `resume` prop) */
+    private get resumeStorageKey();
+    private rememberTransaction;
+    private rememberedTransaction;
+    private forgetTransaction;
     private createReturnUrl;
     private post;
     private delay;

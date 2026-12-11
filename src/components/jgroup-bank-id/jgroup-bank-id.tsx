@@ -57,6 +57,8 @@ export class JgroupBankId {
   @Prop() readonly language: 'sv' | 'en' = 'sv';
   /** Sent as the Authorization header (e.g. "Bearer <token>") with every request to the auth/sign/collect/cancel endpoints, for backends that authenticate the widget with a token instead of a session cookie (for example inside an iframe, where third-party cookies are blocked). */
   @Prop() readonly authorization?: string;
+  /** Remembers a started transaction in this tab (sessionStorage) and resumes it after a page reload - polling the same transaction instead of starting a new one. Off by default. */
+  @Prop() readonly resume = false;
 
   /** Watchers for prop validation */
   @Watch('type')
@@ -114,7 +116,7 @@ export class JgroupBankId {
       this.isInProgress &&
       !this.isPolling &&
       this.currentTransactionId &&
-      (flowInitiated || userStarted)
+      (flowInitiated || userStarted || this.isResumed)
     ) {
       this.pollCollect(this.currentTransactionId);
     }
@@ -138,6 +140,11 @@ export class JgroupBankId {
   private propsValidationErrorMessage: string | null = null;
   private isPolling = false;
   private currentTransactionId: string | null = null;
+  // Set when this load picked up a transaction started before a reload (`resume`).
+  private isResumed = false;
+
+  // A remembered transaction older than this is ignored: BankID orders expire well before it.
+  private static readonly RESUME_MAX_AGE_MS = 10 * 60 * 1000;
 
   // Not `translate`: in the custom-elements build this class is the element,
   // and HTMLElement.translate reflects to an attribute. Reads `language` per
@@ -158,6 +165,18 @@ export class JgroupBankId {
     this.reset = this.reset.bind(this);
     this.cancel = this.cancel.bind(this);
     this.setFlowTypeBasedOnDevice();
+
+    // After a reload: carry on with the transaction this tab started, instead of a new one.
+    const remembered = this.resume ? this.rememberedTransaction() : null;
+
+    if (remembered !== null) {
+      this.flowType = remembered.flowType;
+      this.currentTransactionId = remembered.transactionId;
+      this.isInProgress = true;
+      this.isResumed = true;
+      setTimeout(() => this.pollCollect(remembered.transactionId), 0);
+      return;
+    }
 
     if (
       this.autoStartSingleOption &&
@@ -367,6 +386,7 @@ export class JgroupBankId {
   }) {
     this.currentTransactionId = transactionId;
     this.isInProgress = true;
+    this.rememberTransaction(transactionId);
     if (this.flowType === 'qr') {
       this.isStarting = false;
       await this.pollCollect(transactionId);
@@ -394,7 +414,9 @@ export class JgroupBankId {
       if (transactionId && response.transactionId !== transactionId) {
         console.error(`${this.TAG} transactionId mismatch`);
         this.isPolling = false;
-        await this.reset();
+        // A resumed transaction that is no longer the server's current one is only forgotten:
+        // cancelling would stop whatever the server is doing now (another tab's order, say).
+        await this.reset(this.isResumed);
         break;
       }
 
@@ -411,12 +433,14 @@ export class JgroupBankId {
           break;
 
         case 'failed':
+          this.forgetTransaction();
           this.isPolling = false;
           this.isInProgress = false;
           this.isStarting = false;
           break;
 
         case 'complete':
+          this.forgetTransaction();
           this.isPolling = false;
           this.isInProgress = false;
           this.isStarting = false;
@@ -456,6 +480,8 @@ export class JgroupBankId {
       await this.post(this.cancelUrl);
     }
 
+    this.forgetTransaction();
+    this.isResumed = false;
     window.history.pushState({}, '', null);
     this.isInProgress = false;
     this.isStarting = false;
@@ -478,6 +504,52 @@ export class JgroupBankId {
     // "try again" silently reset the widget's own state with no signal at
     // all, leaving a consuming app's "ongoing" flag stuck true forever.
     this.cancelled.emit();
+  }
+
+  /** Remembering a started transaction across a reload (the `resume` prop) */
+  private get resumeStorageKey() {
+    return `jgroup-bank-id:${this.type}:${this.collectUrl}`;
+  }
+
+  private rememberTransaction(transactionId: string) {
+    if (!this.resume) return;
+
+    try {
+      window.sessionStorage.setItem(
+        this.resumeStorageKey,
+        JSON.stringify({ transactionId, flowType: this.flowType, startedAt: Date.now() }),
+      );
+    } catch {
+      // Storage unavailable (private mode, quota): a reload then starts afresh, as without `resume`.
+    }
+  }
+
+  private rememberedTransaction(): { transactionId: string; flowType: 'app' | 'qr' } | null {
+    try {
+      const remembered = JSON.parse(window.sessionStorage.getItem(this.resumeStorageKey) ?? 'null');
+
+      if (
+        typeof remembered?.transactionId !== 'string' ||
+        (remembered.flowType !== 'app' && remembered.flowType !== 'qr') ||
+        typeof remembered.startedAt !== 'number' ||
+        Date.now() - remembered.startedAt > JgroupBankId.RESUME_MAX_AGE_MS
+      ) {
+        this.forgetTransaction();
+        return null;
+      }
+
+      return { transactionId: remembered.transactionId, flowType: remembered.flowType };
+    } catch {
+      return null;
+    }
+  }
+
+  private forgetTransaction() {
+    try {
+      window.sessionStorage.removeItem(this.resumeStorageKey);
+    } catch {
+      // Nothing to forget.
+    }
   }
 
   private createReturnUrl() {

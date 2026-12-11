@@ -40,6 +40,10 @@ export namespace Components {
          */
         "language": 'sv' | 'en';
         /**
+          * Remembers a started transaction in this tab (sessionStorage) and resumes it after a page reload - polling the same transaction instead of starting a new one. Off by default.
+         */
+        "resume": false;
+        /**
           * Corner style for the start button and its BankID badge: 'full' (the default) is a pill/circle, 'md' is still visibly rounded (rounded-xl/rounded-lg) but not a full pill/circle.
          */
         "rounded": 'full' | 'md';
@@ -178,6 +182,10 @@ declare namespace LocalJSX {
           * Fired once the initial auth/sign request has succeeded and a transaction is under way - detail carries { flowType }, so consumers can tell the same-device app hand-off (flowType: 'app', which then shows nothing of its own until the visitor returns) apart from the qr flow's own continuously-updating UI.
          */
         "onStarted"?: (event: JgroupBankIdCustomEvent<any>) => void;
+        /**
+          * Remembers a started transaction in this tab (sessionStorage) and resumes it after a page reload - polling the same transaction instead of starting a new one. Off by default.
+         */
+        "resume"?: false;
         /**
           * Corner style for the start button and its BankID badge: 'full' (the default) is a pill/circle, 'md' is still visibly rounded (rounded-xl/rounded-lg) but not a full pill/circle.
          */

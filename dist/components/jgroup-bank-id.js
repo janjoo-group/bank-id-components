@@ -30,7 +30,7 @@ const CODEWORDS_COUNT = [
  * @param  {Number} version QR Code version
  * @return {Number}         size of QR code
  */
-utils$3.getSymbolSize = function getSymbolSize (version) {
+var getSymbolSize$1 = utils$3.getSymbolSize = function getSymbolSize (version) {
   if (!version) throw new Error('"version" cannot be null or undefined')
   if (version < 1 || version > 40) throw new Error('"version" should be in range from 1 to 40')
   return version * 4 + 17
@@ -42,7 +42,7 @@ utils$3.getSymbolSize = function getSymbolSize (version) {
  * @param  {Number} version QR Code version
  * @return {Number}         Data length in bits
  */
-utils$3.getSymbolTotalCodewords = function getSymbolTotalCodewords (version) {
+var getSymbolTotalCodewords = utils$3.getSymbolTotalCodewords = function getSymbolTotalCodewords (version) {
   return CODEWORDS_COUNT[version]
 };
 
@@ -52,7 +52,7 @@ utils$3.getSymbolTotalCodewords = function getSymbolTotalCodewords (version) {
  * @param  {Number} data Value to encode
  * @return {Number}      Encoded value
  */
-utils$3.getBCHDigit = function (data) {
+var getBCHDigit = utils$3.getBCHDigit = function (data) {
   let digit = 0;
 
   while (data !== 0) {
@@ -63,7 +63,7 @@ utils$3.getBCHDigit = function (data) {
   return digit
 };
 
-utils$3.setToSJISFunction = function setToSJISFunction (f) {
+var setToSJISFunction = utils$3.setToSJISFunction = function setToSJISFunction (f) {
   if (typeof f !== 'function') {
     throw new Error('"toSJISFunc" is not a valid function.')
   }
@@ -71,11 +71,11 @@ utils$3.setToSJISFunction = function setToSJISFunction (f) {
   toSJISFunction = f;
 };
 
-utils$3.isKanjiModeEnabled = function () {
+var isKanjiModeEnabled = utils$3.isKanjiModeEnabled = function () {
   return typeof toSJISFunction !== 'undefined'
 };
 
-utils$3.toSJIS = function toSJIS (kanji) {
+var toSJIS = utils$3.toSJIS = function toSJIS (kanji) {
   return toSJISFunction(kanji)
 };
 
@@ -339,7 +339,7 @@ const FINDER_PATTERN_SIZE = 7;
  * @param  {Number} version QR Code version
  * @return {Array}          Array of coordinates
  */
-finderPattern.getPositions = function getPositions (version) {
+var getPositions = finderPattern.getPositions = function getPositions (version) {
   const size = getSymbolSize(version);
 
   return [
@@ -692,7 +692,7 @@ const EC_CODEWORDS_TABLE = [
  * @param  {Number} errorCorrectionLevel Error correction level
  * @return {Number}                      Number of error correction blocks
  */
-errorCorrectionCode.getBlocksCount = function getBlocksCount (version, errorCorrectionLevel) {
+var getBlocksCount = errorCorrectionCode.getBlocksCount = function getBlocksCount (version, errorCorrectionLevel) {
   switch (errorCorrectionLevel) {
     case ECLevel$1.L:
       return EC_BLOCKS_TABLE[(version - 1) * 4 + 0]
@@ -715,7 +715,7 @@ errorCorrectionCode.getBlocksCount = function getBlocksCount (version, errorCorr
  * @param  {Number} errorCorrectionLevel Error correction level
  * @return {Number}                      Number of error correction codewords
  */
-errorCorrectionCode.getTotalCodewordsCount = function getTotalCodewordsCount (version, errorCorrectionLevel) {
+var getTotalCodewordsCount = errorCorrectionCode.getTotalCodewordsCount = function getTotalCodewordsCount (version, errorCorrectionLevel) {
   switch (errorCorrectionLevel) {
     case ECLevel$1.L:
       return EC_CODEWORDS_TABLE[(version - 1) * 4 + 0]
@@ -774,7 +774,7 @@ const LOG_TABLE = new Uint8Array(256)
  * @param  {Number} n
  * @return {Number}
  */
-galoisField.log = function log (n) {
+var log = galoisField.log = function log (n) {
   if (n < 1) throw new Error('log(' + n + ')')
   return LOG_TABLE[n]
 };
@@ -785,7 +785,7 @@ galoisField.log = function log (n) {
  * @param  {Number} n
  * @return {Number}
  */
-galoisField.exp = function exp (n) {
+var exp = galoisField.exp = function exp (n) {
   return EXP_TABLE[n]
 };
 
@@ -796,7 +796,7 @@ galoisField.exp = function exp (n) {
  * @param  {Number} y
  * @return {Number}
  */
-galoisField.mul = function mul (x, y) {
+var mul = galoisField.mul = function mul (x, y) {
   if (x === 0 || y === 0) return 0
 
   // should be EXP_TABLE[(LOG_TABLE[x] + LOG_TABLE[y]) % 255] if EXP_TABLE wasn't oversized
@@ -939,7 +939,7 @@ var versionCheck = {};
  * @return {Boolean}         true if valid version, false otherwise
  */
 
-versionCheck.isValid = function isValid (version) {
+var isValid = versionCheck.isValid = function isValid (version) {
   return !isNaN(version) && version >= 1 && version <= 40
 };
 
@@ -955,25 +955,25 @@ kanji = kanji.replace(/u/g, '\\u');
 
 const byte = '(?:(?![A-Z0-9 $%*+\\-./:]|' + kanji + ')(?:.|[\r\n]))+';
 
-regex.KANJI = new RegExp(kanji, 'g');
-regex.BYTE_KANJI = new RegExp('[^A-Z0-9 $%*+\\-./:]+', 'g');
-regex.BYTE = new RegExp(byte, 'g');
-regex.NUMERIC = new RegExp(numeric, 'g');
-regex.ALPHANUMERIC = new RegExp(alphanumeric, 'g');
+var KANJI = regex.KANJI = new RegExp(kanji, 'g');
+var BYTE_KANJI = regex.BYTE_KANJI = new RegExp('[^A-Z0-9 $%*+\\-./:]+', 'g');
+var BYTE = regex.BYTE = new RegExp(byte, 'g');
+var NUMERIC = regex.NUMERIC = new RegExp(numeric, 'g');
+var ALPHANUMERIC = regex.ALPHANUMERIC = new RegExp(alphanumeric, 'g');
 
 const TEST_KANJI = new RegExp('^' + kanji + '$');
 const TEST_NUMERIC = new RegExp('^' + numeric + '$');
 const TEST_ALPHANUMERIC = new RegExp('^[A-Z0-9 $%*+\\-./:]+$');
 
-regex.testKanji = function testKanji (str) {
+var testKanji = regex.testKanji = function testKanji (str) {
   return TEST_KANJI.test(str)
 };
 
-regex.testNumeric = function testNumeric (str) {
+var testNumeric = regex.testNumeric = function testNumeric (str) {
   return TEST_NUMERIC.test(str)
 };
 
-regex.testAlphanumeric = function testAlphanumeric (str) {
+var testAlphanumeric = regex.testAlphanumeric = function testAlphanumeric (str) {
   return TEST_ALPHANUMERIC.test(str)
 };
 
@@ -1331,7 +1331,7 @@ const G15_BCH = Utils$3.getBCHDigit(G15);
  * @param  {Number} mask                 Mask pattern
  * @return {Number}                      Encoded format information bits
  */
-formatInfo.getEncodedBits = function getEncodedBits (errorCorrectionLevel, mask) {
+var getEncodedBits = formatInfo.getEncodedBits = function getEncodedBits (errorCorrectionLevel, mask) {
   const data = ((errorCorrectionLevel.bit << 3) | mask);
   let d = data << 10;
 
@@ -1540,6 +1540,7 @@ var kanjiData = KanjiData;
 var dijkstra = {exports: {}};
 
 (function (module) {
+'use strict';
 
 /******************************************************************************
  * Created 2008-08-19.
@@ -1637,8 +1638,10 @@ var dijkstra = {
   extract_shortest_path_from_predecessor_list: function(predecessors, d) {
     var nodes = [];
     var u = d;
+    var predecessor;
     while (u) {
       nodes.push(u);
+      predecessor = predecessors[u];
       u = predecessors[u];
     }
     nodes.reverse();
@@ -1699,10 +1702,12 @@ var dijkstra = {
 
 
 // node.js module exports
-{
+if ('object' !== 'undefined') {
   module.exports = dijkstra;
 }
 }(dijkstra));
+
+const dijkstra_1 = dijkstra.exports;
 
 (function (exports) {
 const Mode = mode;
@@ -2510,7 +2515,7 @@ function createSymbol (data, version, errorCorrectionLevel, maskPattern) {
  * @param {String} options.errorCorrectionLevel Error correction level
  * @param {Function} options.toSJISFunc         Helper func to convert utf8 to sjis
  */
-qrcode.create = function create (data, options) {
+var create$2 = qrcode.create = function create (data, options) {
   if (typeof data === 'undefined' || data === '') {
     throw new Error('No input text')
   }
@@ -2761,7 +2766,7 @@ function qrToPath (data, size, margin) {
   return path
 }
 
-svgTag.render = function render (qrData, options, cb) {
+var render = svgTag.render = function render (qrData, options, cb) {
   const opts = Utils.getOptions(options);
   const size = qrData.modules.size;
   const data = qrData.modules.data;
@@ -2856,20 +2861,22 @@ function renderCanvas (renderFunc, canvas, text, opts, cb) {
   }
 }
 
-browser.create = QRCode.create;
-browser.toCanvas = renderCanvas.bind(null, CanvasRenderer.render);
-browser.toDataURL = renderCanvas.bind(null, CanvasRenderer.renderToDataURL);
+var create$1 = browser.create = QRCode.create;
+var toCanvas = browser.toCanvas = renderCanvas.bind(null, CanvasRenderer.render);
+var toDataURL = browser.toDataURL = renderCanvas.bind(null, CanvasRenderer.renderToDataURL);
 
 // only svg for now.
-browser.toString = renderCanvas.bind(null, function (data, _, opts) {
+var toString$1 = browser.toString = renderCanvas.bind(null, function (data, _, opts) {
   return SvgRenderer.render(data, opts)
 });
 
 var isMobile$1 = {exports: {}};
 
+'use strict';
+
 isMobile$1.exports = isMobile;
-isMobile$1.exports.isMobile = isMobile;
-isMobile$1.exports.default = isMobile;
+var isMobile_2 = isMobile$1.exports.isMobile = isMobile;
+var _default = isMobile$1.exports.default = isMobile;
 
 const mobileRE = /(android|bb\d+|meego).+mobile|armv7l|avantgo|bada\/|blackberry|blazer|compal|elaine|fennec|hiptop|iemobile|ip(hone|od)|iris|kindle|lge |maemo|midp|mmp|mobile.+firefox|netfront|opera m(ob|in)i|palm( os)?|phone|p(ixi|re)\/|plucker|pocket|psp|series[46]0|samsungbrowser.*mobile|symbian|treo|up\.(browser|link)|vodafone|wap|windows (ce|phone)|xda|xiino/i;
 const notMobileRE = /CrOS/;
@@ -2988,7 +2995,10 @@ const sweJson = {
 	"hintcode-alreadyInProgress": "En identifiering eller underskrift pågår redan för ditt personnummer. Försök igen.",
 	"hintcode-requestTimeout": "Något gick fel. Försök igen.",
 	"hintcode-maintenance": "Något gick fel. Försök igen.",
-	"hintcode-internalError": "Något gick fel. Försök igen."
+	"hintcode-internalError": "Något gick fel. Försök igen.",
+	"qr-time-left": "Skanna inom {seconds} sekunder",
+	"qr-time-left-one": "Skanna inom 1 sekund",
+	"qr-time-up": "Tiden för att skanna har gått ut"
 };
 
 const htmlLang = "en";
@@ -3034,7 +3044,10 @@ const engJson = {
 	"hintcode-alreadyInProgress": "An identification or signature is already in progress for your personal identity number. Please try again.",
 	"hintcode-requestTimeout": "Something went wrong. Please try again.",
 	"hintcode-maintenance": "Something went wrong. Please try again.",
-	"hintcode-internalError": "Something went wrong. Please try again."
+	"hintcode-internalError": "Something went wrong. Please try again.",
+	"qr-time-left": "Scan within {seconds} seconds",
+	"qr-time-left-one": "Scan within 1 second",
+	"qr-time-up": "The time to scan has run out"
 };
 
 const translationSets = [sweJson, engJson];
@@ -3064,6 +3077,8 @@ function createTranslateFunction(language = 'sv') {
     };
 }
 
+'use strict';
+
 /**
  * Create a bound version of a function with a specified `this` context
  *
@@ -3076,6 +3091,8 @@ function bind(fn, thisArg) {
     return fn.apply(thisArg, arguments);
   };
 }
+
+'use strict';
 
 // utils is a library of generic helper functions non-specific to axios
 
@@ -4224,6 +4241,8 @@ const utils$1 = {
   isSafeIterable,
 };
 
+'use strict';
+
 // RawAxiosHeaders whose duplicates are ignored by node
 // c.f. https://nodejs.org/api/http.html#http_message_headers
 const ignoreDuplicateOf = utils$1.toObjectSet([
@@ -4292,6 +4311,8 @@ const parseHeaders = (rawHeaders) => {
   return parsed;
 };
 
+'use strict';
+
 function trimSPorHTAB(str) {
   let start = 0;
   let end = str.length;
@@ -4348,6 +4369,8 @@ function toByteStringHeaderObject(headers) {
 
   return byteStringHeaders;
 }
+
+'use strict';
 
 const $internals$1 = Symbol('internals');
 
@@ -4540,7 +4563,7 @@ function buildAccessors(obj, header) {
   });
 }
 
-class AxiosHeaders {
+class AxiosHeaders$1 {
   constructor(headers) {
     headers && this.set(headers);
   }
@@ -4794,7 +4817,7 @@ class AxiosHeaders {
   }
 }
 
-AxiosHeaders.accessor([
+AxiosHeaders$1.accessor([
   'Content-Type',
   'Content-Length',
   'Accept',
@@ -4804,7 +4827,7 @@ AxiosHeaders.accessor([
 ]);
 
 // reserved names hotfix
-utils$1.reduceDescriptors(AxiosHeaders.prototype, ({ value }, key) => {
+utils$1.reduceDescriptors(AxiosHeaders$1.prototype, ({ value }, key) => {
   let mapped = key[0].toUpperCase() + key.slice(1); // map `set` => `Set`
   return {
     get: () => value,
@@ -4814,9 +4837,9 @@ utils$1.reduceDescriptors(AxiosHeaders.prototype, ({ value }, key) => {
   };
 });
 
-utils$1.freezeMethods(AxiosHeaders);
+utils$1.freezeMethods(AxiosHeaders$1);
 
-const AxiosHeaders$1 = AxiosHeaders;
+'use strict';
 
 const REDACTED = '[REDACTED ****]';
 
@@ -4910,7 +4933,7 @@ function aggregateErrorMessage(error) {
   return message || error.name || 'AggregateError';
 }
 
-class AxiosError extends Error {
+class AxiosError$1 extends Error {
   static from(error, code, config, request, response, customProps) {
     // `AggregateError` (thrown by Node on dual-stack/Happy-Eyeballs connection
     // failures) has an empty `message`; its detail lives in `errors[]`. Without
@@ -4920,7 +4943,7 @@ class AxiosError extends Error {
       message = aggregateErrorMessage(error);
     }
 
-    const axiosError = new AxiosError(message, code || error.code, config, request, response);
+    const axiosError = new AxiosError$1(message, code || error.code, config, request, response);
     // Match native `Error` `cause` semantics: non-enumerable. The wrapped
     // error often carries circular internals (sockets, requests, agents), so
     // an enumerable `cause` makes structured loggers (pino/winston) and any
@@ -5016,25 +5039,25 @@ class AxiosError extends Error {
 }
 
 // This can be changed to static properties as soon as the parser options in .eslint.cjs are updated.
-AxiosError.ERR_BAD_OPTION_VALUE = 'ERR_BAD_OPTION_VALUE';
-AxiosError.ERR_BAD_OPTION = 'ERR_BAD_OPTION';
-AxiosError.ECONNABORTED = 'ECONNABORTED';
-AxiosError.ETIMEDOUT = 'ETIMEDOUT';
-AxiosError.ECONNREFUSED = 'ECONNREFUSED';
-AxiosError.ERR_NETWORK = 'ERR_NETWORK';
-AxiosError.ERR_FR_TOO_MANY_REDIRECTS = 'ERR_FR_TOO_MANY_REDIRECTS';
-AxiosError.ERR_DEPRECATED = 'ERR_DEPRECATED';
-AxiosError.ERR_BAD_RESPONSE = 'ERR_BAD_RESPONSE';
-AxiosError.ERR_BAD_REQUEST = 'ERR_BAD_REQUEST';
-AxiosError.ERR_CANCELED = 'ERR_CANCELED';
-AxiosError.ERR_NOT_SUPPORT = 'ERR_NOT_SUPPORT';
-AxiosError.ERR_INVALID_URL = 'ERR_INVALID_URL';
-AxiosError.ERR_FORM_DATA_DEPTH_EXCEEDED = 'ERR_FORM_DATA_DEPTH_EXCEEDED';
-
-const AxiosError$1 = AxiosError;
+AxiosError$1.ERR_BAD_OPTION_VALUE = 'ERR_BAD_OPTION_VALUE';
+AxiosError$1.ERR_BAD_OPTION = 'ERR_BAD_OPTION';
+AxiosError$1.ECONNABORTED = 'ECONNABORTED';
+AxiosError$1.ETIMEDOUT = 'ETIMEDOUT';
+AxiosError$1.ECONNREFUSED = 'ECONNREFUSED';
+AxiosError$1.ERR_NETWORK = 'ERR_NETWORK';
+AxiosError$1.ERR_FR_TOO_MANY_REDIRECTS = 'ERR_FR_TOO_MANY_REDIRECTS';
+AxiosError$1.ERR_DEPRECATED = 'ERR_DEPRECATED';
+AxiosError$1.ERR_BAD_RESPONSE = 'ERR_BAD_RESPONSE';
+AxiosError$1.ERR_BAD_REQUEST = 'ERR_BAD_REQUEST';
+AxiosError$1.ERR_CANCELED = 'ERR_CANCELED';
+AxiosError$1.ERR_NOT_SUPPORT = 'ERR_NOT_SUPPORT';
+AxiosError$1.ERR_INVALID_URL = 'ERR_INVALID_URL';
+AxiosError$1.ERR_FORM_DATA_DEPTH_EXCEEDED = 'ERR_FORM_DATA_DEPTH_EXCEEDED';
 
 // eslint-disable-next-line strict
 const httpAdapter = null;
+
+'use strict';
 
 // Default nesting limit shared with the inverse transform (formDataToJSON) so
 // the FormData <-> JSON round-trip stays symmetric.
@@ -5121,13 +5144,13 @@ const predicates = utils$1.toFlatObject(utils$1, {}, null, function filter(prop)
  *
  * @returns
  */
-function toFormData(obj, formData, options) {
+function toFormData$1(obj, formData, options) {
   if (!utils$1.isObject(obj)) {
     throw new TypeError('target must be an object');
   }
 
   // eslint-disable-next-line no-param-reassign
-  formData = formData || new (FormData)();
+  formData = formData || new (httpAdapter || FormData)();
 
   const option = (name, fallback) => {
     const value = utils$1.getSafeProp(options, name);
@@ -5166,6 +5189,9 @@ function toFormData(obj, formData, options) {
     if (utils$1.isArrayBuffer(value) || utils$1.isTypedArray(value)) {
       if (useBlob && typeof _Blob === 'function') {
         return new _Blob([value]);
+      }
+      if (httpAdapter && httpAdapter.isBufferAvailable()) {
+        return httpAdapter.from(value);
       }
       throw new AxiosError$1(
         'Blob is not supported. Use a Buffer instead.',
@@ -5303,6 +5329,8 @@ function toFormData(obj, formData, options) {
   return formData;
 }
 
+'use strict';
+
 /**
  * It encodes a string by replacing all characters that are not in the unreserved set with
  * their percent-encoded equivalents
@@ -5336,7 +5364,7 @@ function encode$1(str) {
 function AxiosURLSearchParams(params, options) {
   this._pairs = [];
 
-  params && toFormData(params, this, options);
+  params && toFormData$1(params, this, options);
 }
 
 const prototype = AxiosURLSearchParams.prototype;
@@ -5356,6 +5384,8 @@ prototype.toString = function toString(encoder) {
     }, '')
     .join('&');
 };
+
+'use strict';
 
 /**
  * It replaces URL-encoded forms of `:`, `$`, `,`, and spaces with
@@ -5421,6 +5451,8 @@ function buildURL(url, params, options) {
 
   return url;
 }
+
+'use strict';
 
 const $internals = Symbol('internals');
 
@@ -5588,7 +5620,7 @@ class InterceptorManager {
   }
 }
 
-const InterceptorManager$1 = InterceptorManager;
+'use strict';
 
 const transitionalDefaults = {
   silentJSONParsing: true,
@@ -5599,9 +5631,14 @@ const transitionalDefaults = {
   validateStatusUndefinedResolves: true,
 };
 
+'use strict';
 const URLSearchParams$1 = typeof URLSearchParams !== 'undefined' ? URLSearchParams : AxiosURLSearchParams;
 
+'use strict';
+
 const FormData$1 = typeof FormData !== 'undefined' ? FormData : null;
+
+'use strict';
 
 const Blob$1 = typeof Blob !== 'undefined' ? Blob : null;
 
@@ -5674,8 +5711,10 @@ const platform = {
   ...platform$1,
 };
 
+'use strict';
+
 function toURLEncodedForm(data, options) {
-  return toFormData(data, new platform.classes.URLSearchParams(), {
+  return toFormData$1(data, new platform.classes.URLSearchParams(), {
     visitor: function (value, key, path, helpers) {
       if (platform.isNode && utils$1.isBuffer(value)) {
         this.append(key, value.toString('base64'));
@@ -5687,6 +5726,8 @@ function toURLEncodedForm(data, options) {
     ...options,
   });
 }
+
+'use strict';
 
 const MAX_DEPTH = DEFAULT_FORM_DATA_MAX_DEPTH;
 
@@ -5806,6 +5847,8 @@ function formDataToJSON(formData) {
   return null;
 }
 
+'use strict';
+
 const methodList = Object.freeze([
   'get',
   'delete',
@@ -5820,7 +5863,7 @@ const methodList = Object.freeze([
   'query',
 ]);
 
-const methodList$1 = methodList;
+'use strict';
 
 const own = (obj, key) => (obj != null && utils$1.hasOwnProp(obj, key) ? obj[key] : undefined);
 
@@ -5903,7 +5946,7 @@ const defaults = {
           const env = own(this, 'env');
           const _FormData = env && env.FormData;
 
-          return toFormData(
+          return toFormData$1(
             isFileList ? { 'files[]': data } : data,
             _FormData && new _FormData(),
             formSerializer
@@ -5984,11 +6027,11 @@ const defaults = {
   },
 };
 
-utils$1.forEach(methodList$1, (method) => {
+utils$1.forEach(methodList, (method) => {
   defaults.headers[method] = {};
 });
 
-const defaults$1 = defaults;
+'use strict';
 
 /**
  * Transform the data for a request or a response
@@ -5999,7 +6042,7 @@ const defaults$1 = defaults;
  * @returns {*} The resulting transformed data
  */
 function transformData(fns, response) {
-  const config = this || defaults$1;
+  const config = this || defaults;
   const context = response || config;
   const headers = AxiosHeaders$1.from(context.headers);
   let data = context.data;
@@ -6013,11 +6056,15 @@ function transformData(fns, response) {
   return data;
 }
 
-function isCancel(value) {
+'use strict';
+
+function isCancel$1(value) {
   return !!(value && value.__CANCEL__);
 }
 
-class CanceledError extends AxiosError$1 {
+'use strict';
+
+class CanceledError$1 extends AxiosError$1 {
   /**
    * A `CanceledError` is an object that is thrown when an operation is canceled.
    *
@@ -6034,7 +6081,7 @@ class CanceledError extends AxiosError$1 {
   }
 }
 
-const CanceledError$1 = CanceledError;
+'use strict';
 
 /**
  * Resolve or reject a Promise based on response status.
@@ -6060,6 +6107,8 @@ function settle(resolve, reject, response) {
   }
 }
 
+'use strict';
+
 const urlParserControlCharacters = /[\t\n\r]/g;
 
 /**
@@ -6083,10 +6132,14 @@ function normalizeURLForProtocolCheck(url) {
   return url.slice(start).replace(urlParserControlCharacters, '');
 }
 
+'use strict';
+
 function parseProtocol(url) {
   const match = /^([-+\w]{1,25}):(?:\/\/)?/.exec(url);
   return (match && match[1]) || '';
 }
+
+'use strict';
 
 /**
  * Calculate data maxRate
@@ -6312,6 +6365,8 @@ const cookies = platform.hasStandardBrowserEnv
       remove() {},
     };
 
+'use strict';
+
 /**
  * Determines whether the specified URL is absolute
  *
@@ -6329,6 +6384,8 @@ function isAbsoluteURL(url) {
 
   return /^([a-z][a-z\d+\-.]*:)?\/\//i.test(url);
 }
+
+'use strict';
 
 /**
  * Creates a new URL by combining the specified URLs
@@ -6351,6 +6408,8 @@ function combineURLs(baseURL, relativeURL) {
 
   return baseURL.slice(0, end) + '/' + relativeURL.replace(/^\/+/, '');
 }
+
+'use strict';
 
 const malformedHttpProtocol = /^https?:(?!\/\/)/i;
 
@@ -6422,6 +6481,8 @@ function buildFullPath(baseURL, requestedURL, allowAbsoluteUrls, config) {
   return requestedURL;
 }
 
+'use strict';
+
 const headersToObject = (thing) => (thing instanceof AxiosHeaders$1 ? { ...thing } : thing);
 
 const ownEnumerableKeys = (thing) => {
@@ -6444,7 +6505,7 @@ const ownEnumerableKeys = (thing) => {
  *
  * @returns {Object} New object resulting from merging config2 to config1
  */
-function mergeConfig(config1, config2) {
+function mergeConfig$1(config1, config2) {
   // eslint-disable-next-line no-param-reassign
   config1 = config1 || {};
   config2 = config2 || {};
@@ -6592,6 +6653,8 @@ function mergeConfig(config1, config2) {
   return config;
 }
 
+'use strict';
+
 const FORM_DATA_CONTENT_HEADERS = ['content-type', 'content-length'];
 
 /**
@@ -6632,7 +6695,7 @@ const encodeUTF8$1 = (str) =>
   );
 
 function resolveConfig(config) {
-  const newConfig = mergeConfig({}, config);
+  const newConfig = mergeConfig$1({}, config);
 
   // Read only own properties to prevent prototype pollution gadgets
   // (e.g. Object.prototype.baseURL = 'https://evil.com').
@@ -7041,8 +7104,6 @@ const composeSignals = (signals, timeout) => {
   return signal;
 };
 
-const composeSignals$1 = composeSignals;
-
 const streamChunk = function* (chunk, chunkSize) {
   let len = chunk.byteLength;
 
@@ -7290,7 +7351,17 @@ function estimateDataURLDecodedBytes(url) {
   );
 }
 
-const VERSION = "1.20.0";
+/**
+ * Estimate the Buffer backing allocation used by Node's raw base64 decoder.
+ *
+ * @param {string} url
+ * @returns {number}
+ */
+function estimateDataURLBufferAllocation(url) {
+  return estimateDataURLBytes(url, estimateBase64BufferAllocation);
+}
+
+const VERSION$1 = "1.20.0";
 
 const DEFAULT_CHUNK_SIZE = 64 * 1024;
 
@@ -7506,7 +7577,7 @@ const factory = (env) => {
 
     responseType = responseType ? (responseType + '').toLowerCase() : 'text';
 
-    let composedSignal = composeSignals$1(
+    let composedSignal = composeSignals(
       [signal, cancelToken && cancelToken.toAbortSignal()],
       timeout
     );
@@ -7711,7 +7782,7 @@ const factory = (env) => {
       }
 
       // Set User-Agent header if not already set (fetch defaults to 'node' in Node.js)
-      headers.set('User-Agent', 'axios/' + VERSION, false);
+      headers.set('User-Agent', 'axios/' + VERSION$1, false);
 
       const safeFetchOptions =
         fetchOptions == null ? fetchOptions : Object.assign(Object.create(null), fetchOptions);
@@ -7968,7 +8039,7 @@ const getFetch = (config) => {
   return target;
 };
 
-getFetch();
+const adapter = getFetch();
 
 /**
  * Known adapters mapping.
@@ -8028,7 +8099,7 @@ const isResolvedHandle = (adapter) =>
  * @throws {AxiosError} If no suitable adapter is available
  * @returns {Function} The resolved adapter function
  */
-function getAdapter(adapters, config) {
+function getAdapter$1(adapters, config) {
   adapters = utils$1.isArray(adapters) ? adapters : [adapters];
 
   const { length } = adapters;
@@ -8088,7 +8159,7 @@ const adapters = {
    * Resolve an adapter from a list of adapter names or functions.
    * @type {Function}
    */
-  getAdapter,
+  getAdapter: getAdapter$1,
 
   /**
    * Exposes all known adapters
@@ -8096,6 +8167,8 @@ const adapters = {
    */
   adapters: knownAdapters,
 };
+
+'use strict';
 
 /**
  * Throws a `CanceledError` if cancellation has been requested.
@@ -8138,7 +8211,7 @@ function dispatchRequest(_config) {
     config.headers.setContentType('application/x-www-form-urlencoded', false);
   }
 
-  const adapter = adapters.getAdapter(config.adapter || defaults$1.adapter, config);
+  const adapter = adapters.getAdapter(config.adapter || defaults.adapter, config);
 
   return adapter(config).then(
     function onAdapterResolution(response) {
@@ -8159,7 +8232,7 @@ function dispatchRequest(_config) {
       return response;
     },
     function onAdapterRejection(reason) {
-      if (!isCancel(reason)) {
+      if (!isCancel$1(reason)) {
         throwIfCancellationRequested(config);
 
         // Transform response data
@@ -8182,6 +8255,8 @@ function dispatchRequest(_config) {
     }
   );
 }
+
+'use strict';
 
 const validators$1 = {};
 
@@ -8207,7 +8282,7 @@ validators$1.transitional = function transitional(validator, version, message) {
   function formatMessage(opt, desc) {
     return (
       '[Axios v' +
-      VERSION +
+      VERSION$1 +
       "] Transitional option '" +
       opt +
       "'" +
@@ -8291,6 +8366,8 @@ const validator = {
   validators: validators$1,
 };
 
+'use strict';
+
 const validators = validator.validators;
 
 /**
@@ -8300,12 +8377,12 @@ const validators = validator.validators;
  *
  * @return {Axios} A new instance of Axios
  */
-class Axios {
+class Axios$1 {
   constructor(instanceConfig) {
     this.defaults = instanceConfig || {};
     this.interceptors = {
-      request: new InterceptorManager$1(),
-      response: new InterceptorManager$1(),
+      request: new InterceptorManager(),
+      response: new InterceptorManager(),
     };
   }
 
@@ -8370,7 +8447,7 @@ class Axios {
       config = configOrUrl || {};
     }
 
-    config = mergeConfig(this.defaults, config);
+    config = mergeConfig$1(this.defaults, config);
 
     const { transitional, paramsSerializer, headers } = config;
 
@@ -8407,7 +8484,9 @@ class Axios {
     }
 
     // Set config.allowAbsoluteUrls
-    if (config.allowAbsoluteUrls !== undefined) ; else if (this.defaults.allowAbsoluteUrls !== undefined) {
+    if (config.allowAbsoluteUrls !== undefined) {
+      // do nothing
+    } else if (this.defaults.allowAbsoluteUrls !== undefined) {
       config.allowAbsoluteUrls = this.defaults.allowAbsoluteUrls;
     } else {
       config.allowAbsoluteUrls = true;
@@ -8433,7 +8512,7 @@ class Axios {
     let contextHeaders = headers && utils$1.merge(headers.common, headers[config.method]);
 
     headers &&
-      utils$1.forEach(methodList$1.concat('common'), (method) => {
+      utils$1.forEach(methodList.concat('common'), (method) => {
         delete headers[method];
       });
 
@@ -8534,7 +8613,7 @@ class Axios {
   }
 
   getUri(config) {
-    config = mergeConfig(this.defaults, config);
+    config = mergeConfig$1(this.defaults, config);
     const fullPath = buildFullPath(config.baseURL, config.url, config.allowAbsoluteUrls, config);
     return buildURL(fullPath, config.params, config.paramsSerializer);
   }
@@ -8543,9 +8622,9 @@ class Axios {
 // Provide aliases for supported request methods
 utils$1.forEach(['delete', 'get', 'head', 'options'], function forEachMethodNoData(method) {
   /*eslint func-names:0*/
-  Axios.prototype[method] = function (url, config) {
+  Axios$1.prototype[method] = function (url, config) {
     return this.request(
-      mergeConfig(config || {}, {
+      mergeConfig$1(config || {}, {
         method,
         url,
         data: config && utils$1.hasOwnProp(config, 'data') ? config.data : undefined,
@@ -8558,7 +8637,7 @@ utils$1.forEach(['post', 'put', 'patch', 'query'], function forEachMethodWithDat
   function generateHTTPMethod(isForm) {
     return function httpMethod(url, data, config) {
       return this.request(
-        mergeConfig(config || {}, {
+        mergeConfig$1(config || {}, {
           method,
           headers: isForm
             ? {
@@ -8572,16 +8651,16 @@ utils$1.forEach(['post', 'put', 'patch', 'query'], function forEachMethodWithDat
     };
   }
 
-  Axios.prototype[method] = generateHTTPMethod();
+  Axios$1.prototype[method] = generateHTTPMethod();
 
   // QUERY is a safe/idempotent read method; multipart form bodies don't fit
   // its semantics, so no queryForm shorthand is generated.
   if (method !== 'query') {
-    Axios.prototype[method + 'Form'] = generateHTTPMethod(true);
+    Axios$1.prototype[method + 'Form'] = generateHTTPMethod(true);
   }
 });
 
-const Axios$1 = Axios;
+'use strict';
 
 /**
  * A `CancelToken` is an object that can be used to request cancellation of an operation.
@@ -8590,7 +8669,7 @@ const Axios$1 = Axios;
  *
  * @returns {CancelToken}
  */
-class CancelToken {
+class CancelToken$1 {
   constructor(executor) {
     if (typeof executor !== 'function') {
       throw new TypeError('executor must be a function.');
@@ -8703,7 +8782,7 @@ class CancelToken {
    */
   static source() {
     let cancel;
-    const token = new CancelToken(function executor(c) {
+    const token = new CancelToken$1(function executor(c) {
       cancel = c;
     });
     return {
@@ -8713,7 +8792,7 @@ class CancelToken {
   }
 }
 
-const CancelToken$1 = CancelToken;
+'use strict';
 
 /**
  * Syntactic sugar for invoking a function and expanding an array for arguments.
@@ -8736,11 +8815,13 @@ const CancelToken$1 = CancelToken;
  *
  * @returns {Function}
  */
-function spread(callback) {
+function spread$1(callback) {
   return function wrap(arr) {
     return callback.apply(null, arr);
   };
 }
+
+'use strict';
 
 /**
  * Determines whether the payload is an error thrown by Axios
@@ -8749,11 +8830,11 @@ function spread(callback) {
  *
  * @returns {boolean} True if the payload is an error thrown by Axios, otherwise false
  */
-function isAxiosError(payload) {
+function isAxiosError$1(payload) {
   return utils$1.isObject(payload) && payload.isAxiosError === true;
 }
 
-const HttpStatusCode = {
+const HttpStatusCode$1 = {
   Continue: 100,
   SwitchingProtocols: 101,
   Processing: 102,
@@ -8834,13 +8915,13 @@ const HttpStatusCode = {
   InvalidSslCertificate: 526,
 };
 
-Object.entries(HttpStatusCode).forEach(([key, value]) => {
-  if (HttpStatusCode[value] === undefined) {
-    HttpStatusCode[value] = key;
+Object.entries(HttpStatusCode$1).forEach(([key, value]) => {
+  if (HttpStatusCode$1[value] === undefined) {
+    HttpStatusCode$1[value] = key;
   }
 });
 
-const HttpStatusCode$1 = HttpStatusCode;
+'use strict';
 
 /**
  * Create an instance of Axios
@@ -8861,14 +8942,14 @@ function createInstance(defaultConfig) {
 
   // Factory for creating new instances
   instance.create = function create(instanceConfig) {
-    return createInstance(mergeConfig(defaultConfig, instanceConfig));
+    return createInstance(mergeConfig$1(defaultConfig, instanceConfig));
   };
 
   return instance;
 }
 
 // Create the default instance to be exported
-const axios = createInstance(defaults$1);
+const axios = createInstance(defaults);
 
 // Expose Axios class to allow class inheritance
 axios.Axios = Axios$1;
@@ -8876,9 +8957,9 @@ axios.Axios = Axios$1;
 // Expose Cancel & CancelToken
 axios.CanceledError = CanceledError$1;
 axios.CancelToken = CancelToken$1;
-axios.isCancel = isCancel;
-axios.VERSION = VERSION;
-axios.toFormData = toFormData;
+axios.isCancel = isCancel$1;
+axios.VERSION = VERSION$1;
+axios.toFormData = toFormData$1;
 
 // Expose AxiosError class
 axios.AxiosError = AxiosError$1;
@@ -8891,13 +8972,13 @@ axios.all = function all(promises) {
   return Promise.all(promises);
 };
 
-axios.spread = spread;
+axios.spread = spread$1;
 
 // Expose isAxiosError
-axios.isAxiosError = isAxiosError;
+axios.isAxiosError = isAxiosError$1;
 
 // Expose mergeConfig
-axios.mergeConfig = mergeConfig;
+axios.mergeConfig = mergeConfig$1;
 
 axios.AxiosHeaders = AxiosHeaders$1;
 
@@ -8909,11 +8990,30 @@ axios.HttpStatusCode = HttpStatusCode$1;
 
 axios.default = axios;
 
-// this module should only have a default export
-const axios$1 = axios;
+// This module is intended to unwrap Axios default export as named.
+// Keep top-level export same with static properties
+// so that it can keep same with es module or cjs
+const {
+  Axios,
+  AxiosError,
+  CanceledError,
+  isCancel,
+  CancelToken,
+  VERSION,
+  all,
+  Cancel,
+  isAxiosError,
+  spread,
+  toFormData,
+  AxiosHeaders,
+  HttpStatusCode,
+  formToJSON,
+  getAdapter,
+  mergeConfig,
+  create,
+} = axios;
 
-const jgroupBankIdCss = "*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-scroll-snap-strictness:proximity;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;border:0 solid #e5e7eb;box-sizing:border-box}::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-scroll-snap-strictness:proximity;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;}/*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/:after,:before{--tw-content:\"\"}:host,html{-webkit-text-size-adjust:100%;font-feature-settings:normal;-webkit-tap-highlight-color:transparent;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-variation-settings:normal;line-height:1.5;-moz-tab-size:4;tab-size:4}body{line-height:inherit;margin:0}hr{border-top-width:1px;color:inherit;height:0}abbr:where([title]){text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-feature-settings:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-size:1em;font-variation-settings:normal}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{border-collapse:collapse;border-color:inherit;text-indent:0}button,input,optgroup,select,textarea{font-feature-settings:inherit;color:inherit;font-family:inherit;font-size:100%;font-variation-settings:inherit;font-weight:inherit;letter-spacing:inherit;line-height:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,fieldset,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{color:#9ca3af;opacity:1}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{height:auto;max-width:100%}[hidden]:where(:not([hidden=until-found])){display:none}.block{display:block}.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.shadow{--tw-shadow:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color),0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}:host{display:block;font-family:var(\n    --jgroup-bankid-font-family,\"Inter\",-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif\n  )}:host([data-theme=light]){--jbid-button-background:var(--jgroup-bankid-button-background,#fff);--jbid-button-background-hover:var(--jgroup-bankid-button-background-hover,#f9fafb);--jbid-button-background-active:var(--jgroup-bankid-button-background-active,#f3f4f6);--jbid-button-background-focus:var(--jgroup-bankid-button-background-focus,var(--jbid-button-background));--jbid-button-border:var(--jgroup-bankid-button-border,#d1d5db);--jbid-button-border-active:var(--jgroup-bankid-button-border-active,var(--jbid-button-border));--jbid-button-text:var(--jgroup-bankid-button-text,var(--jgroup-bankid-accent,#1a3e4e));--jbid-secondary-background:var(--jgroup-bankid-secondary-background,#fff);--jbid-secondary-background-hover:var(--jgroup-bankid-secondary-background-hover,#f9fafb);--jbid-secondary-background-active:var(--jgroup-bankid-secondary-background-active,#f3f4f6);--jbid-secondary-background-focus:var(--jgroup-bankid-secondary-background-focus,var(--jbid-secondary-background));--jbid-secondary-border:var(--jgroup-bankid-secondary-border,#d1d5db);--jbid-secondary-border-active:var(--jgroup-bankid-secondary-border-active,var(--jbid-secondary-border));--jbid-secondary-text:var(--jgroup-bankid-secondary-text,var(--jgroup-bankid-accent,#1a3e4e));--jbid-focus:var(--jgroup-bankid-focus,var(--jgroup-bankid-accent,#1a3e4e));--jbid-spinner:var(--jgroup-bankid-spinner,#1a3e4e);--jbid-cancel-text:var(--jgroup-bankid-cancel-text,#737373);--jbid-cancel-text-hover:var(--jgroup-bankid-cancel-text-hover,#404040);--jbid-cancel-text-active:var(--jgroup-bankid-cancel-text-active,#262626);--jbid-cancel-focus:var(--jgroup-bankid-focus,#1c6882);--jbid-qr-background:var(--jgroup-bankid-qr-background,#fff);--jbid-qr-border:var(--jgroup-bankid-qr-border,#e5e7eb);--jbid-error-background:var(--jgroup-bankid-error-background,#fef2f2);--jbid-error-text:var(--jgroup-bankid-error-text,#991b1b);--jbid-error-icon-background:var(--jgroup-bankid-error-icon-background,#fee2e2);--jbid-error-icon:var(--jgroup-bankid-error-icon,#dc2626);--jbid-info-background:var(--jgroup-bankid-info-background,#eefbfd);--jbid-info-text:var(--jgroup-bankid-info-text,#1f566b);--jbid-info-icon-background:var(--jgroup-bankid-info-icon-background,#d4f5f9);--jbid-info-icon:var(--jgroup-bankid-info-icon,#1c6882);--jbid-retry-background:var(--jgroup-bankid-retry-background,#fff);--jbid-retry-background-hover:var(--jgroup-bankid-retry-background-hover,#fee2e2);--jbid-retry-background-active:var(--jgroup-bankid-retry-background-active,#fecaca);--jbid-retry-text:var(--jgroup-bankid-retry-text,#991b1b)}:host([data-theme=dark]){--jbid-button-background:var(--jgroup-bankid-button-background,#262626);--jbid-button-background-hover:var(--jgroup-bankid-button-background-hover,#404040);--jbid-button-background-active:var(--jgroup-bankid-button-background-active,#525252);--jbid-button-background-focus:var(--jgroup-bankid-button-background-focus,#404040);--jbid-button-border:var(--jgroup-bankid-button-border,#404040);--jbid-button-border-active:var(--jgroup-bankid-button-border-active,#a3a3a3);--jbid-button-text:var(--jgroup-bankid-button-text,#fff);--jbid-secondary-background:var(--jgroup-bankid-secondary-background,transparent);--jbid-secondary-background-hover:var(--jgroup-bankid-secondary-background-hover,#404040);--jbid-secondary-background-active:var(--jgroup-bankid-secondary-background-active,#525252);--jbid-secondary-background-focus:var(--jgroup-bankid-secondary-background-focus,#525252);--jbid-secondary-border:var(--jgroup-bankid-secondary-border,#404040);--jbid-secondary-border-active:var(--jgroup-bankid-secondary-border-active,#a3a3a3);--jbid-secondary-text:var(--jgroup-bankid-secondary-text,#e5e7eb);--jbid-focus:var(--jgroup-bankid-focus,#737373);--jbid-spinner:var(--jgroup-bankid-spinner,#fff);--jbid-cancel-text:var(--jgroup-bankid-cancel-text,#a3a3a3);--jbid-cancel-text-hover:var(--jgroup-bankid-cancel-text-hover,#e5e5e5);--jbid-cancel-text-active:var(--jgroup-bankid-cancel-text-active,#f5f5f5);--jbid-cancel-focus:var(--jgroup-bankid-focus,#737373);--jbid-qr-background:var(--jgroup-bankid-qr-background,#262626);--jbid-qr-border:var(--jgroup-bankid-qr-border,#404040);--jbid-error-background:var(--jgroup-bankid-error-background,#262626);--jbid-error-text:var(--jgroup-bankid-error-text,#f5f5f5);--jbid-error-icon-background:var(--jgroup-bankid-error-icon-background,rgba(239,68,68,.2));--jbid-error-icon:var(--jgroup-bankid-error-icon,#f87171);--jbid-info-background:var(--jgroup-bankid-info-background,#262626);--jbid-info-text:var(--jgroup-bankid-info-text,#f5f5f5);--jbid-info-icon-background:var(--jgroup-bankid-info-icon-background,rgba(28,160,190,.2));--jbid-info-icon:var(--jgroup-bankid-info-icon,#77d8e9);--jbid-retry-background:var(--jgroup-bankid-retry-background,#404040);--jbid-retry-background-hover:var(--jgroup-bankid-retry-background-hover,#525252);--jbid-retry-background-active:var(--jgroup-bankid-retry-background-active,#737373);--jbid-retry-text:var(--jgroup-bankid-retry-text,#fff)}.animate-fade{animation:fadeIn .8s}@keyframes fadeIn{0%{opacity:0}to{opacity:1}}.spinner{animation:spin .75s linear infinite;transform-origin:center}@keyframes spin{to{transform:rotate(1turn)}}.static{position:static}.rounded{border-radius:.25rem}.container{width:100%}@media (min-width:640px){.container{max-width:640px}}@media (min-width:768px){.container{max-width:768px}}@media (min-width:1024px){.container{max-width:1024px}}@media (min-width:1280px){.container{max-width:1280px}}@media (min-width:1536px){.container{max-width:1536px}}.mx-auto{margin-left:auto;margin-right:auto}.mb-4{margin-bottom:1rem}.mt-4{margin-top:1rem}.flex{display:flex}.grid{display:grid}.hidden{display:none}.w-fit{width:fit-content}.justify-center{justify-content:center}.rounded-lg{border-radius:.5rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-\\[color\\:var\\(--jbid-qr-border\\)\\]{border-color:var(--jbid-qr-border)}.bg-\\[color\\:var\\(--jbid-qr-background\\)\\]{background-color:var(--jbid-qr-background)}.p-3{padding:.75rem}.text-center{text-align:center}.transition{transition-duration:.15s;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1)}.invisible{visibility:hidden}.fixed{position:fixed}.relative{position:relative}.mt-3{margin-top:.75rem}.inline-flex{display:inline-flex}.h-10{height:2.5rem}.h-5{height:1.25rem}.h-9{height:2.25rem}.h-\\[calc\\(var\\(--jgroup-bankid-badge-size\\2c 2\\.25rem\\)_\\*_0\\.78\\)\\]{height:calc(var(--jgroup-bankid-badge-size,2.25rem)*.78)}.h-\\[var\\(--jgroup-bankid-badge-size\\2c 2\\.25rem\\)\\]{height:var(--jgroup-bankid-badge-size,2.25rem)}.w-10{width:2.5rem}.w-5{width:1.25rem}.w-9{width:2.25rem}.w-\\[calc\\(var\\(--jgroup-bankid-badge-size\\2c 2\\.25rem\\)_\\*_0\\.78\\)\\]{width:calc(var(--jgroup-bankid-badge-size,2.25rem)*.78)}.w-\\[var\\(--jgroup-bankid-badge-size\\2c 2\\.25rem\\)\\]{width:var(--jgroup-bankid-badge-size,2.25rem)}.w-full{width:100%}.min-w-\\[12rem\\]{min-width:12rem}.flex-shrink-0{flex-shrink:0}.flex-grow{flex-grow:1}.items-start{align-items:flex-start}.items-center{align-items:center}.gap-3{gap:.75rem}.gap-x-3{column-gap:.75rem}.rounded-\\[var\\(--jgroup-bankid-badge-radius\\2c 0\\.5rem\\)\\]{border-radius:var(--jgroup-bankid-badge-radius,.5rem)}.rounded-\\[var\\(--jgroup-bankid-badge-radius\\2c 9999px\\)\\]{border-radius:var(--jgroup-bankid-badge-radius,9999px)}.rounded-\\[var\\(--jgroup-bankid-button-radius\\2c 0\\.75rem\\)\\]{border-radius:var(--jgroup-bankid-button-radius,.75rem)}.rounded-\\[var\\(--jgroup-bankid-button-radius\\2c 9999px\\)\\]{border-radius:var(--jgroup-bankid-button-radius,9999px)}.rounded-full{border-radius:9999px}.border-\\[color\\:var\\(--jbid-button-border\\)\\]{border-color:var(--jbid-button-border)}.border-\\[color\\:var\\(--jbid-secondary-border\\)\\]{border-color:var(--jbid-secondary-border)}.border-black\\/10{border-color:rgba(0,0,0,.1)}.bg-\\[color\\:var\\(--jbid-button-background\\)\\]{background-color:var(--jbid-button-background)}.bg-\\[color\\:var\\(--jbid-error-background\\)\\]{background-color:var(--jbid-error-background)}.bg-\\[color\\:var\\(--jbid-error-icon-background\\)\\]{background-color:var(--jbid-error-icon-background)}.bg-\\[color\\:var\\(--jbid-info-background\\)\\]{background-color:var(--jbid-info-background)}.bg-\\[color\\:var\\(--jbid-info-icon-background\\)\\]{background-color:var(--jbid-info-icon-background)}.bg-\\[color\\:var\\(--jbid-retry-background\\)\\]{background-color:var(--jbid-retry-background)}.bg-\\[color\\:var\\(--jbid-secondary-background\\)\\]{background-color:var(--jbid-secondary-background)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.p-4{padding:1rem}.px-3\\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-2{padding-bottom:.5rem;padding-top:.5rem}.py-4{padding-bottom:1rem;padding-top:1rem}.py-\\[calc\\(\\(var\\(--jgroup-bankid-button-height\\2c 3\\.375rem\\)_-_1\\.25rem_-_2px\\)\\/2\\)\\]{padding-bottom:calc(var(--jgroup-bankid-button-height,3.375rem)/2 - .625rem - 1px);padding-top:calc(var(--jgroup-bankid-button-height,3.375rem)/2 - .625rem - 1px)}.py-\\[calc\\(\\(var\\(--jgroup-bankid-button-height\\2c 3\\.375rem\\)_-_var\\(--jgroup-bankid-badge-size\\2c 2\\.25rem\\)_-_2px\\)\\/2\\)\\]{padding-bottom:calc(var(--jgroup-bankid-button-height,3.375rem)/2 - var(--jgroup-bankid-badge-size,2.25rem)/2 - 1px);padding-top:calc(var(--jgroup-bankid-button-height,3.375rem)/2 - var(--jgroup-bankid-badge-size,2.25rem)/2 - 1px)}.pl-2{padding-left:.5rem}.pl-\\[calc\\(\\(var\\(--jgroup-bankid-button-height\\2c 3\\.375rem\\)_-_var\\(--jgroup-bankid-badge-size\\2c 2\\.25rem\\)_-_2px\\)\\/2\\)\\]{padding-left:calc(var(--jgroup-bankid-button-height,3.375rem)/2 - var(--jgroup-bankid-badge-size,2.25rem)/2 - 1px)}.pr-5{padding-right:1.25rem}.pr-\\[calc\\(\\(var\\(--jgroup-bankid-button-height\\2c 3\\.375rem\\)_-_var\\(--jgroup-bankid-badge-size\\2c 2\\.25rem\\)_-_2px\\)\\/2_\\+_var\\(--jgroup-bankid-badge-size\\2c 2\\.25rem\\)_\\+_0\\.75rem\\)\\]{padding-right:calc(var(--jgroup-bankid-button-height,3.375rem)/2 - var(--jgroup-bankid-badge-size,2.25rem)/2 - 1px + var(--jgroup-bankid-badge-size,2.25rem) + .75rem)}.pt-2{padding-top:.5rem}.text-\\[length\\:var\\(--jgroup-bankid-font-size\\2c 0\\.875rem\\)\\]{font-size:var(--jgroup-bankid-font-size,.875rem)}.text-sm{font-size:.875rem;line-height:1.25rem}.font-medium{font-weight:500}.font-semibold{font-weight:600}.leading-5{line-height:1.25rem}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-.025em}.text-\\[color\\:var\\(--jbid-button-text\\)\\]{color:var(--jbid-button-text)}.text-\\[color\\:var\\(--jbid-cancel-text\\)\\]{color:var(--jbid-cancel-text)}.text-\\[color\\:var\\(--jbid-error-icon\\)\\]{color:var(--jbid-error-icon)}.text-\\[color\\:var\\(--jbid-error-text\\)\\]{color:var(--jbid-error-text)}.text-\\[color\\:var\\(--jbid-info-icon\\)\\]{color:var(--jbid-info-icon)}.text-\\[color\\:var\\(--jbid-info-text\\)\\]{color:var(--jbid-info-text)}.text-\\[color\\:var\\(--jbid-retry-text\\)\\]{color:var(--jbid-retry-text)}.text-\\[color\\:var\\(--jbid-secondary-text\\)\\]{color:var(--jbid-secondary-text)}.underline{text-decoration-line:underline}.shadow,.shadow-\\[var\\(--jgroup-bankid-button-shadow\\2c 0_1px_2px_0_rgb\\(0_0_0\\/0\\.05\\)\\)\\]{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-\\[var\\(--jgroup-bankid-button-shadow\\2c 0_1px_2px_0_rgb\\(0_0_0\\/0\\.05\\)\\)\\]{--tw-shadow:var(--jgroup-bankid-button-shadow,0 1px 2px 0 rgb(0 0 0/0.05));--tw-shadow-colored:1px 2px 0 var(--tw-shadow-color)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.ring{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.transition-colors{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke;transition-timing-function:cubic-bezier(.4,0,.2,1)}.duration-150,.transition-colors{transition-duration:.15s}.hover\\:bg-\\[color\\:var\\(--jbid-button-background-hover\\)\\]:hover{background-color:var(--jbid-button-background-hover)}.hover\\:bg-\\[color\\:var\\(--jbid-retry-background-hover\\)\\]:hover{background-color:var(--jbid-retry-background-hover)}.hover\\:bg-\\[color\\:var\\(--jbid-secondary-background-hover\\)\\]:hover{background-color:var(--jbid-secondary-background-hover)}.hover\\:text-\\[color\\:var\\(--jbid-cancel-text-hover\\)\\]:hover{color:var(--jbid-cancel-text-hover)}.hover\\:underline:hover{text-decoration-line:underline}.hover\\:shadow:hover{--tw-shadow:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color),0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.hover\\:shadow-\\[var\\(--jgroup-bankid-button-shadow-hover\\2c 0_4px_6px_-1px_rgb\\(0_0_0\\/0\\.1\\)\\2c 0_2px_4px_-2px_rgb\\(0_0_0\\/0\\.1\\)\\)\\]:hover{--tw-shadow:var(--jgroup-bankid-button-shadow-hover,0 4px 6px -1px rgb(0 0 0/0.1),0 2px 4px -2px rgb(0 0 0/0.1));--tw-shadow-colored:4px 6px -1px 2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.focus-visible\\:bg-\\[color\\:var\\(--jbid-button-background-focus\\)\\]:focus-visible{background-color:var(--jbid-button-background-focus)}.focus-visible\\:bg-\\[color\\:var\\(--jbid-secondary-background-focus\\)\\]:focus-visible{background-color:var(--jbid-secondary-background-focus)}.focus-visible\\:outline:focus-visible{outline-style:solid}.focus-visible\\:outline-2:focus-visible{outline-width:2px}.focus-visible\\:outline-offset-2:focus-visible{outline-offset:2px}.focus-visible\\:outline-\\[color\\:var\\(--jbid-cancel-focus\\)\\]:focus-visible{outline-color:var(--jbid-cancel-focus)}.focus-visible\\:outline-\\[color\\:var\\(--jbid-focus\\)\\]:focus-visible{outline-color:var(--jbid-focus)}.active\\:border-\\[color\\:var\\(--jbid-button-border-active\\)\\]:active{border-color:var(--jbid-button-border-active)}.active\\:border-\\[color\\:var\\(--jbid-secondary-border-active\\)\\]:active{border-color:var(--jbid-secondary-border-active)}.active\\:bg-\\[color\\:var\\(--jbid-button-background-active\\)\\]:active{background-color:var(--jbid-button-background-active)}.active\\:bg-\\[color\\:var\\(--jbid-retry-background-active\\)\\]:active{background-color:var(--jbid-retry-background-active)}.active\\:bg-\\[color\\:var\\(--jbid-secondary-background-active\\)\\]:active{background-color:var(--jbid-secondary-background-active)}.active\\:text-\\[color\\:var\\(--jbid-cancel-text-active\\)\\]:active{color:var(--jbid-cancel-text-active)}.disabled\\:cursor-not-allowed:disabled{cursor:not-allowed}.disabled\\:opacity-50:disabled{opacity:.5}.disabled\\:hover\\:shadow-\\[var\\(--jgroup-bankid-button-shadow\\2c 0_1px_2px_0_rgb\\(0_0_0\\/0\\.05\\)\\)\\]:hover:disabled{--tw-shadow:var(--jgroup-bankid-button-shadow,0 1px 2px 0 rgb(0 0 0/0.05));--tw-shadow-colored:1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}";
-const JgroupBankIdStyle0 = jgroupBankIdCss;
+const jgroupBankIdCss = "*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-scroll-snap-strictness:proximity;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;border:0 solid #e5e7eb;box-sizing:border-box}::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-scroll-snap-strictness:proximity;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;}/*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/:after,:before{--tw-content:\"\"}:host,html{-webkit-text-size-adjust:100%;font-feature-settings:normal;-webkit-tap-highlight-color:transparent;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-variation-settings:normal;line-height:1.5;-moz-tab-size:4;tab-size:4}body{line-height:inherit;margin:0}hr{border-top-width:1px;color:inherit;height:0}abbr:where([title]){text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-feature-settings:normal;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-size:1em;font-variation-settings:normal}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{border-collapse:collapse;border-color:inherit;text-indent:0}button,input,optgroup,select,textarea{font-feature-settings:inherit;color:inherit;font-family:inherit;font-size:100%;font-variation-settings:inherit;font-weight:inherit;letter-spacing:inherit;line-height:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,fieldset,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{color:#9ca3af;opacity:1}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{height:auto;max-width:100%}[hidden]:where(:not([hidden=until-found])){display:none}.block{display:block}.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.shadow{--tw-shadow:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color),0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}:host{display:block;font-family:var(\n    --jgroup-bankid-font-family,\"Inter\",-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif\n  )}:host([data-theme=light]){--jbid-button-background:var(--jgroup-bankid-button-background,#fff);--jbid-button-background-hover:var(--jgroup-bankid-button-background-hover,#f9fafb);--jbid-button-background-active:var(--jgroup-bankid-button-background-active,#f3f4f6);--jbid-button-background-focus:var(--jgroup-bankid-button-background-focus,var(--jbid-button-background));--jbid-button-border:var(--jgroup-bankid-button-border,#d1d5db);--jbid-button-border-active:var(--jgroup-bankid-button-border-active,var(--jbid-button-border));--jbid-button-text:var(--jgroup-bankid-button-text,var(--jgroup-bankid-accent,#1a3e4e));--jbid-secondary-background:var(--jgroup-bankid-secondary-background,#fff);--jbid-secondary-background-hover:var(--jgroup-bankid-secondary-background-hover,#f9fafb);--jbid-secondary-background-active:var(--jgroup-bankid-secondary-background-active,#f3f4f6);--jbid-secondary-background-focus:var(--jgroup-bankid-secondary-background-focus,var(--jbid-secondary-background));--jbid-secondary-border:var(--jgroup-bankid-secondary-border,#d1d5db);--jbid-secondary-border-active:var(--jgroup-bankid-secondary-border-active,var(--jbid-secondary-border));--jbid-secondary-text:var(--jgroup-bankid-secondary-text,var(--jgroup-bankid-accent,#1a3e4e));--jbid-focus:var(--jgroup-bankid-focus,var(--jgroup-bankid-accent,#1a3e4e));--jbid-spinner:var(--jgroup-bankid-spinner,#1a3e4e);--jbid-cancel-text:var(--jgroup-bankid-cancel-text,#737373);--jbid-cancel-text-hover:var(--jgroup-bankid-cancel-text-hover,#404040);--jbid-cancel-text-active:var(--jgroup-bankid-cancel-text-active,#262626);--jbid-cancel-focus:var(--jgroup-bankid-focus,#1c6882);--jbid-qr-background:var(--jgroup-bankid-qr-background,#fff);--jbid-qr-border:var(--jgroup-bankid-qr-border,#e5e7eb);--jbid-progress-track:var(--jgroup-bankid-progress-track,#e5e7eb);--jbid-progress-bar:var(--jgroup-bankid-progress-bar,var(--jgroup-bankid-accent,#1a3e4e));--jbid-muted-text:var(--jgroup-bankid-muted-text,#6b7280);--jbid-error-background:var(--jgroup-bankid-error-background,#fef2f2);--jbid-error-text:var(--jgroup-bankid-error-text,#991b1b);--jbid-error-icon-background:var(--jgroup-bankid-error-icon-background,#fee2e2);--jbid-error-icon:var(--jgroup-bankid-error-icon,#dc2626);--jbid-info-background:var(--jgroup-bankid-info-background,#eefbfd);--jbid-info-text:var(--jgroup-bankid-info-text,#1f566b);--jbid-info-icon-background:var(--jgroup-bankid-info-icon-background,#d4f5f9);--jbid-info-icon:var(--jgroup-bankid-info-icon,#1c6882);--jbid-retry-background:var(--jgroup-bankid-retry-background,#fff);--jbid-retry-background-hover:var(--jgroup-bankid-retry-background-hover,#fee2e2);--jbid-retry-background-active:var(--jgroup-bankid-retry-background-active,#fecaca);--jbid-retry-text:var(--jgroup-bankid-retry-text,#991b1b)}:host([data-theme=dark]){--jbid-progress-track:var(--jgroup-bankid-progress-track,#404040);--jbid-progress-bar:var(--jgroup-bankid-progress-bar,var(--jgroup-bankid-accent,#e5e5e5));--jbid-muted-text:var(--jgroup-bankid-muted-text,#a3a3a3);--jbid-button-background:var(--jgroup-bankid-button-background,#262626);--jbid-button-background-hover:var(--jgroup-bankid-button-background-hover,#404040);--jbid-button-background-active:var(--jgroup-bankid-button-background-active,#525252);--jbid-button-background-focus:var(--jgroup-bankid-button-background-focus,#404040);--jbid-button-border:var(--jgroup-bankid-button-border,#404040);--jbid-button-border-active:var(--jgroup-bankid-button-border-active,#a3a3a3);--jbid-button-text:var(--jgroup-bankid-button-text,#fff);--jbid-secondary-background:var(--jgroup-bankid-secondary-background,transparent);--jbid-secondary-background-hover:var(--jgroup-bankid-secondary-background-hover,#404040);--jbid-secondary-background-active:var(--jgroup-bankid-secondary-background-active,#525252);--jbid-secondary-background-focus:var(--jgroup-bankid-secondary-background-focus,#525252);--jbid-secondary-border:var(--jgroup-bankid-secondary-border,#404040);--jbid-secondary-border-active:var(--jgroup-bankid-secondary-border-active,#a3a3a3);--jbid-secondary-text:var(--jgroup-bankid-secondary-text,#e5e7eb);--jbid-focus:var(--jgroup-bankid-focus,#737373);--jbid-spinner:var(--jgroup-bankid-spinner,#fff);--jbid-cancel-text:var(--jgroup-bankid-cancel-text,#a3a3a3);--jbid-cancel-text-hover:var(--jgroup-bankid-cancel-text-hover,#e5e5e5);--jbid-cancel-text-active:var(--jgroup-bankid-cancel-text-active,#f5f5f5);--jbid-cancel-focus:var(--jgroup-bankid-focus,#737373);--jbid-qr-background:var(--jgroup-bankid-qr-background,#262626);--jbid-qr-border:var(--jgroup-bankid-qr-border,#404040);--jbid-error-background:var(--jgroup-bankid-error-background,#262626);--jbid-error-text:var(--jgroup-bankid-error-text,#f5f5f5);--jbid-error-icon-background:var(--jgroup-bankid-error-icon-background,rgba(239,68,68,.2));--jbid-error-icon:var(--jgroup-bankid-error-icon,#f87171);--jbid-info-background:var(--jgroup-bankid-info-background,#262626);--jbid-info-text:var(--jgroup-bankid-info-text,#f5f5f5);--jbid-info-icon-background:var(--jgroup-bankid-info-icon-background,rgba(28,160,190,.2));--jbid-info-icon:var(--jgroup-bankid-info-icon,#77d8e9);--jbid-retry-background:var(--jgroup-bankid-retry-background,#404040);--jbid-retry-background-hover:var(--jgroup-bankid-retry-background-hover,#525252);--jbid-retry-background-active:var(--jgroup-bankid-retry-background-active,#737373);--jbid-retry-text:var(--jgroup-bankid-retry-text,#fff)}.animate-fade{animation:fadeIn .8s}@keyframes fadeIn{0%{opacity:0}to{opacity:1}}.spinner{animation:spin .75s linear infinite;transform-origin:center}@keyframes spin{to{transform:rotate(1turn)}}.rounded{border-radius:.25rem}.container{width:100%}@media (min-width:640px){.container{max-width:640px}}@media (min-width:768px){.container{max-width:768px}}@media (min-width:1024px){.container{max-width:1024px}}@media (min-width:1280px){.container{max-width:1280px}}@media (min-width:1536px){.container{max-width:1536px}}.static{position:static}.mx-auto{margin-left:auto;margin-right:auto}.mb-4{margin-bottom:1rem}.mt-2{margin-top:.5rem}.mt-4{margin-top:1rem}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-1\\.5{height:.375rem}.h-full{height:100%}.w-fit{width:fit-content}.w-full{width:100%}.max-w-\\[220px\\]{max-width:220px}.justify-center{justify-content:center}.overflow-hidden{overflow:hidden}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-\\[color\\:var\\(--jbid-qr-border\\)\\]{border-color:var(--jbid-qr-border)}.bg-\\[color\\:var\\(--jbid-progress-bar\\)\\]{background-color:var(--jbid-progress-bar)}.bg-\\[color\\:var\\(--jbid-progress-track\\)\\]{background-color:var(--jbid-progress-track)}.bg-\\[color\\:var\\(--jbid-qr-background\\)\\]{background-color:var(--jbid-qr-background)}.p-3{padding:.75rem}.text-center{text-align:center}.text-sm{font-size:.875rem;line-height:1.25rem}.text-\\[color\\:var\\(--jbid-muted-text\\)\\]{color:var(--jbid-muted-text)}.transition{transition-duration:.15s;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1)}.transition-\\[width\\]{transition-duration:.15s;transition-property:width;transition-timing-function:cubic-bezier(.4,0,.2,1)}.duration-1000{transition-duration:1s}.ease-linear{transition-timing-function:linear}@media (prefers-reduced-motion:reduce){.motion-reduce\\:transition-none{transition-property:none}}.invisible{visibility:hidden}.fixed{position:fixed}.relative{position:relative}.mt-3{margin-top:.75rem}.inline-flex{display:inline-flex}.h-10{height:2.5rem}.h-5{height:1.25rem}.h-9{height:2.25rem}.h-\\[calc\\(var\\(--jgroup-bankid-badge-size\\2c 2\\.25rem\\)_\\*_0\\.78\\)\\]{height:calc(var(--jgroup-bankid-badge-size,2.25rem)*.78)}.h-\\[var\\(--jgroup-bankid-badge-size\\2c 2\\.25rem\\)\\]{height:var(--jgroup-bankid-badge-size,2.25rem)}.w-10{width:2.5rem}.w-5{width:1.25rem}.w-9{width:2.25rem}.w-\\[calc\\(var\\(--jgroup-bankid-badge-size\\2c 2\\.25rem\\)_\\*_0\\.78\\)\\]{width:calc(var(--jgroup-bankid-badge-size,2.25rem)*.78)}.w-\\[var\\(--jgroup-bankid-badge-size\\2c 2\\.25rem\\)\\]{width:var(--jgroup-bankid-badge-size,2.25rem)}.min-w-\\[12rem\\]{min-width:12rem}.flex-shrink-0{flex-shrink:0}.flex-grow{flex-grow:1}.items-start{align-items:flex-start}.items-center{align-items:center}.gap-3{gap:.75rem}.gap-x-3{column-gap:.75rem}.rounded-\\[var\\(--jgroup-bankid-badge-radius\\2c 0\\.5rem\\)\\]{border-radius:var(--jgroup-bankid-badge-radius,.5rem)}.rounded-\\[var\\(--jgroup-bankid-badge-radius\\2c 9999px\\)\\]{border-radius:var(--jgroup-bankid-badge-radius,9999px)}.rounded-\\[var\\(--jgroup-bankid-button-radius\\2c 0\\.75rem\\)\\]{border-radius:var(--jgroup-bankid-button-radius,.75rem)}.rounded-\\[var\\(--jgroup-bankid-button-radius\\2c 9999px\\)\\]{border-radius:var(--jgroup-bankid-button-radius,9999px)}.border-\\[color\\:var\\(--jbid-button-border\\)\\]{border-color:var(--jbid-button-border)}.border-\\[color\\:var\\(--jbid-secondary-border\\)\\]{border-color:var(--jbid-secondary-border)}.border-black\\/10{border-color:rgba(0,0,0,.1)}.bg-\\[color\\:var\\(--jbid-button-background\\)\\]{background-color:var(--jbid-button-background)}.bg-\\[color\\:var\\(--jbid-error-background\\)\\]{background-color:var(--jbid-error-background)}.bg-\\[color\\:var\\(--jbid-error-icon-background\\)\\]{background-color:var(--jbid-error-icon-background)}.bg-\\[color\\:var\\(--jbid-info-background\\)\\]{background-color:var(--jbid-info-background)}.bg-\\[color\\:var\\(--jbid-info-icon-background\\)\\]{background-color:var(--jbid-info-icon-background)}.bg-\\[color\\:var\\(--jbid-retry-background\\)\\]{background-color:var(--jbid-retry-background)}.bg-\\[color\\:var\\(--jbid-secondary-background\\)\\]{background-color:var(--jbid-secondary-background)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.p-4{padding:1rem}.px-3\\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-2{padding-bottom:.5rem;padding-top:.5rem}.py-4{padding-bottom:1rem;padding-top:1rem}.py-\\[calc\\(\\(var\\(--jgroup-bankid-button-height\\2c 3\\.375rem\\)_-_1\\.25rem_-_2px\\)\\/2\\)\\]{padding-bottom:calc(var(--jgroup-bankid-button-height,3.375rem)/2 - .625rem - 1px);padding-top:calc(var(--jgroup-bankid-button-height,3.375rem)/2 - .625rem - 1px)}.py-\\[calc\\(\\(var\\(--jgroup-bankid-button-height\\2c 3\\.375rem\\)_-_var\\(--jgroup-bankid-badge-size\\2c 2\\.25rem\\)_-_2px\\)\\/2\\)\\]{padding-bottom:calc(var(--jgroup-bankid-button-height,3.375rem)/2 - var(--jgroup-bankid-badge-size,2.25rem)/2 - 1px);padding-top:calc(var(--jgroup-bankid-button-height,3.375rem)/2 - var(--jgroup-bankid-badge-size,2.25rem)/2 - 1px)}.pl-2{padding-left:.5rem}.pl-\\[calc\\(\\(var\\(--jgroup-bankid-button-height\\2c 3\\.375rem\\)_-_var\\(--jgroup-bankid-badge-size\\2c 2\\.25rem\\)_-_2px\\)\\/2\\)\\]{padding-left:calc(var(--jgroup-bankid-button-height,3.375rem)/2 - var(--jgroup-bankid-badge-size,2.25rem)/2 - 1px)}.pr-5{padding-right:1.25rem}.pr-\\[calc\\(\\(var\\(--jgroup-bankid-button-height\\2c 3\\.375rem\\)_-_var\\(--jgroup-bankid-badge-size\\2c 2\\.25rem\\)_-_2px\\)\\/2_\\+_var\\(--jgroup-bankid-badge-size\\2c 2\\.25rem\\)_\\+_0\\.75rem\\)\\]{padding-right:calc(var(--jgroup-bankid-button-height,3.375rem)/2 - var(--jgroup-bankid-badge-size,2.25rem)/2 - 1px + var(--jgroup-bankid-badge-size,2.25rem) + .75rem)}.pt-2{padding-top:.5rem}.text-\\[length\\:var\\(--jgroup-bankid-font-size\\2c 0\\.875rem\\)\\]{font-size:var(--jgroup-bankid-font-size,.875rem)}.font-medium{font-weight:500}.font-semibold{font-weight:600}.leading-5{line-height:1.25rem}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-.025em}.text-\\[color\\:var\\(--jbid-button-text\\)\\]{color:var(--jbid-button-text)}.text-\\[color\\:var\\(--jbid-cancel-text\\)\\]{color:var(--jbid-cancel-text)}.text-\\[color\\:var\\(--jbid-error-icon\\)\\]{color:var(--jbid-error-icon)}.text-\\[color\\:var\\(--jbid-error-text\\)\\]{color:var(--jbid-error-text)}.text-\\[color\\:var\\(--jbid-info-icon\\)\\]{color:var(--jbid-info-icon)}.text-\\[color\\:var\\(--jbid-info-text\\)\\]{color:var(--jbid-info-text)}.text-\\[color\\:var\\(--jbid-retry-text\\)\\]{color:var(--jbid-retry-text)}.text-\\[color\\:var\\(--jbid-secondary-text\\)\\]{color:var(--jbid-secondary-text)}.underline{text-decoration-line:underline}.shadow,.shadow-\\[var\\(--jgroup-bankid-button-shadow\\2c 0_1px_2px_0_rgb\\(0_0_0\\/0\\.05\\)\\)\\]{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-\\[var\\(--jgroup-bankid-button-shadow\\2c 0_1px_2px_0_rgb\\(0_0_0\\/0\\.05\\)\\)\\]{--tw-shadow:var(--jgroup-bankid-button-shadow,0 1px 2px 0 rgb(0 0 0/0.05));--tw-shadow-colored:1px 2px 0 var(--tw-shadow-color)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.ring{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.transition-colors{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke;transition-timing-function:cubic-bezier(.4,0,.2,1)}.duration-150,.transition-colors{transition-duration:.15s}.hover\\:bg-\\[color\\:var\\(--jbid-button-background-hover\\)\\]:hover{background-color:var(--jbid-button-background-hover)}.hover\\:bg-\\[color\\:var\\(--jbid-retry-background-hover\\)\\]:hover{background-color:var(--jbid-retry-background-hover)}.hover\\:bg-\\[color\\:var\\(--jbid-secondary-background-hover\\)\\]:hover{background-color:var(--jbid-secondary-background-hover)}.hover\\:text-\\[color\\:var\\(--jbid-cancel-text-hover\\)\\]:hover{color:var(--jbid-cancel-text-hover)}.hover\\:underline:hover{text-decoration-line:underline}.hover\\:shadow:hover{--tw-shadow:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color),0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.hover\\:shadow-\\[var\\(--jgroup-bankid-button-shadow-hover\\2c 0_4px_6px_-1px_rgb\\(0_0_0\\/0\\.1\\)\\2c 0_2px_4px_-2px_rgb\\(0_0_0\\/0\\.1\\)\\)\\]:hover{--tw-shadow:var(--jgroup-bankid-button-shadow-hover,0 4px 6px -1px rgb(0 0 0/0.1),0 2px 4px -2px rgb(0 0 0/0.1));--tw-shadow-colored:4px 6px -1px 2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.focus-visible\\:bg-\\[color\\:var\\(--jbid-button-background-focus\\)\\]:focus-visible{background-color:var(--jbid-button-background-focus)}.focus-visible\\:bg-\\[color\\:var\\(--jbid-secondary-background-focus\\)\\]:focus-visible{background-color:var(--jbid-secondary-background-focus)}.focus-visible\\:outline:focus-visible{outline-style:solid}.focus-visible\\:outline-2:focus-visible{outline-width:2px}.focus-visible\\:outline-offset-2:focus-visible{outline-offset:2px}.focus-visible\\:outline-\\[color\\:var\\(--jbid-cancel-focus\\)\\]:focus-visible{outline-color:var(--jbid-cancel-focus)}.focus-visible\\:outline-\\[color\\:var\\(--jbid-focus\\)\\]:focus-visible{outline-color:var(--jbid-focus)}.active\\:border-\\[color\\:var\\(--jbid-button-border-active\\)\\]:active{border-color:var(--jbid-button-border-active)}.active\\:border-\\[color\\:var\\(--jbid-secondary-border-active\\)\\]:active{border-color:var(--jbid-secondary-border-active)}.active\\:bg-\\[color\\:var\\(--jbid-button-background-active\\)\\]:active{background-color:var(--jbid-button-background-active)}.active\\:bg-\\[color\\:var\\(--jbid-retry-background-active\\)\\]:active{background-color:var(--jbid-retry-background-active)}.active\\:bg-\\[color\\:var\\(--jbid-secondary-background-active\\)\\]:active{background-color:var(--jbid-secondary-background-active)}.active\\:text-\\[color\\:var\\(--jbid-cancel-text-active\\)\\]:active{color:var(--jbid-cancel-text-active)}.disabled\\:cursor-not-allowed:disabled{cursor:not-allowed}.disabled\\:opacity-50:disabled{opacity:.5}.disabled\\:hover\\:shadow-\\[var\\(--jgroup-bankid-button-shadow\\2c 0_1px_2px_0_rgb\\(0_0_0\\/0\\.05\\)\\)\\]:hover:disabled{--tw-shadow:var(--jgroup-bankid-button-shadow,0 1px 2px 0 rgb(0 0 0/0.05));--tw-shadow-colored:1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}";
 
 const JgroupBankId$1 = /*@__PURE__*/ proxyCustomElement(class JgroupBankId extends HTMLElement {
     constructor() {
@@ -8924,7 +9024,7 @@ const JgroupBankId$1 = /*@__PURE__*/ proxyCustomElement(class JgroupBankId exten
         this.completed = createEvent(this, "completed", 7);
         this.started = createEvent(this, "started", 7);
         /** Internal */
-        this.axios = axios$1.create({ withCredentials: true, withXSRFToken: true });
+        this.axios = axios.create({ withCredentials: true, withXSRFToken: true });
         this.TAG = '[jgroup-bank-id]';
         this.propsValid = true;
         this.propsValidationErrorMessage = null;
@@ -8944,6 +9044,7 @@ const JgroupBankId$1 = /*@__PURE__*/ proxyCustomElement(class JgroupBankId exten
         this.language = 'sv';
         this.authorization = undefined;
         this.resume = false;
+        this.showTimeLeft = true;
         this.flowType = undefined;
         this.isMobileOrTablet = false;
         this.isStarting = false;
@@ -8953,6 +9054,8 @@ const JgroupBankId$1 = /*@__PURE__*/ proxyCustomElement(class JgroupBankId exten
         this.statusHintCode = null;
         this.status = null;
         this.qrCodeImageUrl = null;
+        this.qrStartedAt = null;
+        this.now = Date.now();
     }
     /** Watchers for prop validation */
     validateType(newValue) {
@@ -9017,6 +9120,8 @@ const JgroupBankId$1 = /*@__PURE__*/ proxyCustomElement(class JgroupBankId exten
         const remembered = this.resume ? this.rememberedTransaction() : null;
         if (remembered !== null) {
             this.flowType = remembered.flowType;
+            this.qrStartedAt = remembered.flowType === 'qr' ? remembered.startedAt : null;
+            this.startTicker();
             this.currentTransactionId = remembered.transactionId;
             this.isInProgress = true;
             this.isResumed = true;
@@ -9046,11 +9151,49 @@ const JgroupBankId$1 = /*@__PURE__*/ proxyCustomElement(class JgroupBankId exten
         // With block, the column is the container's full width instead.
         h("div", { class: this.block ? 'grid' : 'grid justify-center' }, h(StartButton, { isOutlined: false, block: this.block, rounded: this.rounded, onClick: this.init, isLoading: this.isStarting && !this.isStartingOnAnotherDevice, text: this.flowType === 'qr' && !this.isStartingOnAnotherDevice
                 ? this.t('start-qr')
-                : this.t('start-app') }), this.isMobileOrTablet && (h("div", { class: 'mt-4' }, h(StartButton, { isOutlined: true, rounded: this.rounded, onClick: this.startOnAnotherDevice, isLoading: this.isStarting && this.isStartingOnAnotherDevice, text: this.t('start-qr-another-device') }))))), this.shouldRenderStatusHint && (h(Alert, { message: this.statusHintMessage, type: this.status === 'failed' ? 'error' : 'info', tryAgainButtonText: this.t('try-again'), onTryAgainButtonClick: this.reset, darkTheme: this.darkTheme })), this.shouldRenderQrImage && (h("div", { class: 'w-fit mx-auto mb-4 p-3 rounded-xl animate-fade border bg-[color:var(--jbid-qr-background)] border-[color:var(--jbid-qr-border)]' }, h("img", { src: (_a = this.qrCodeImageUrl) !== null && _a !== void 0 ? _a : undefined, alt: this.t('qr-code-alt'), class: 'block rounded-lg' }))), this.shouldRenderAppInProgressMessage && (h("p", { "data-test-id": 'app-in-progress-message', "aria-live": 'polite', class: 'text-center animate-fade' }, this.t('app-in-progress'))), this.shouldRenderCancelButton && (h("p", { class: 'text-center animate-fade' }, h(CancelButton, { onClick: this.cancel, text: this.t('cancel'), isLoading: this.isCancelling })))));
+                : this.t('start-app') }), this.isMobileOrTablet && (h("div", { class: 'mt-4' }, h(StartButton, { isOutlined: true, rounded: this.rounded, onClick: this.startOnAnotherDevice, isLoading: this.isStarting && this.isStartingOnAnotherDevice, text: this.t('start-qr-another-device') }))))), this.shouldRenderStatusHint && (h(Alert, { message: this.statusHintMessage, type: this.status === 'failed' ? 'error' : 'info', tryAgainButtonText: this.t('try-again'), onTryAgainButtonClick: this.reset, darkTheme: this.darkTheme })), this.shouldRenderQrImage && (h("div", { class: 'w-fit mx-auto mb-4 p-3 rounded-xl animate-fade border bg-[color:var(--jbid-qr-background)] border-[color:var(--jbid-qr-border)]' }, h("img", { src: (_a = this.qrCodeImageUrl) !== null && _a !== void 0 ? _a : undefined, alt: this.t('qr-code-alt'), class: 'block rounded-lg' }))), this.shouldRenderTimeLeft && (h("div", { class: 'w-full max-w-[220px] mx-auto mb-4 animate-fade', "data-test-id": 'time-left' }, h("div", { class: 'h-1.5 rounded-full overflow-hidden bg-[color:var(--jbid-progress-track)]', role: 'progressbar', "aria-label": this.timeLeftText, "aria-valuemin": 0, "aria-valuemax": JgroupBankId.QR_SECONDS, "aria-valuenow": this.secondsLeft }, h("div", { class: 'h-full rounded-full bg-[color:var(--jbid-progress-bar)] transition-[width] duration-1000 ease-linear motion-reduce:transition-none', style: { width: `${(this.secondsLeft / JgroupBankId.QR_SECONDS) * 100}%` } })), h("p", { class: 'mt-2 text-center text-sm text-[color:var(--jbid-muted-text)]' }, this.timeLeftText))), this.shouldRenderAppInProgressMessage && (h("p", { "data-test-id": 'app-in-progress-message', "aria-live": 'polite', class: 'text-center animate-fade' }, this.t('app-in-progress'))), this.shouldRenderCancelButton && (h("p", { class: 'text-center animate-fade' }, h(CancelButton, { onClick: this.cancel, text: this.t('cancel'), isLoading: this.isCancelling })))));
     }
     /** Computed */
     get shouldRenderCancelButton() {
         return this.flowType === 'qr' && (this.isInProgress || this.isCancelling);
+    }
+    get secondsLeft() {
+        if (this.qrStartedAt === null) {
+            return JgroupBankId.QR_SECONDS;
+        }
+        return Math.max(0, JgroupBankId.QR_SECONDS - Math.floor((this.now - this.qrStartedAt) / 1000));
+    }
+    // Only while the QR code waits to be scanned: then the person has their own time in the app.
+    get shouldRenderTimeLeft() {
+        return this.showTimeLeft
+            && this.shouldRenderQrImage
+            && this.qrStartedAt !== null
+            && JgroupBankId.WAITING_FOR_SCAN.includes(this.statusHintCode);
+    }
+    get timeLeftText() {
+        const seconds = this.secondsLeft;
+        if (seconds === 0) {
+            return this.t('qr-time-up');
+        }
+        return this.t(seconds === 1 ? 'qr-time-left-one' : 'qr-time-left').replace('{seconds}', String(seconds));
+    }
+    startTicker() {
+        if (this.ticker === undefined && this.showTimeLeft) {
+            this.now = Date.now();
+            this.ticker = window.setInterval(() => {
+                this.now = Date.now();
+                if (this.secondsLeft === 0) {
+                    this.stopTicker();
+                }
+            }, 1000);
+        }
+    }
+    stopTicker() {
+        window.clearInterval(this.ticker);
+        this.ticker = undefined;
+    }
+    disconnectedCallback() {
+        this.stopTicker();
     }
     get shouldRenderQrImage() {
         return (this.isInProgress &&
@@ -9134,6 +9277,8 @@ const JgroupBankId$1 = /*@__PURE__*/ proxyCustomElement(class JgroupBankId exten
         this.isInProgress = true;
         this.rememberTransaction(transactionId);
         if (this.flowType === 'qr') {
+            this.qrStartedAt = Date.now();
+            this.startTicker();
             this.isStarting = false;
             await this.pollCollect(transactionId);
         }
@@ -9208,6 +9353,8 @@ const JgroupBankId$1 = /*@__PURE__*/ proxyCustomElement(class JgroupBankId exten
         }
     }
     async reset(skipCancel = false) {
+        this.stopTicker();
+        this.qrStartedAt = null;
         if (this.isInProgress && !skipCancel) {
             this.isCancelling = true;
             await this.post(this.cancelUrl);
@@ -9261,7 +9408,7 @@ const JgroupBankId$1 = /*@__PURE__*/ proxyCustomElement(class JgroupBankId exten
                 this.forgetTransaction();
                 return null;
             }
-            return { transactionId: remembered.transactionId, flowType: remembered.flowType };
+            return { transactionId: remembered.transactionId, flowType: remembered.flowType, startedAt: remembered.startedAt };
         }
         catch (_b) {
             return null;
@@ -9315,7 +9462,7 @@ const JgroupBankId$1 = /*@__PURE__*/ proxyCustomElement(class JgroupBankId exten
         "collectUrl": ["validateCollectUrl"],
         "cancelUrl": ["validateCancelUrl"]
     }; }
-    static get style() { return JgroupBankIdStyle0; }
+    static get style() { return jgroupBankIdCss; }
 }, [1, "jgroup-bank-id", {
         "type": [1],
         "signUrl": [1, "sign-url"],
@@ -9329,6 +9476,7 @@ const JgroupBankId$1 = /*@__PURE__*/ proxyCustomElement(class JgroupBankId exten
         "language": [1],
         "authorization": [1],
         "resume": [4],
+        "showTimeLeft": [4, "show-time-left"],
         "flowType": [32],
         "isMobileOrTablet": [32],
         "isStarting": [32],
@@ -9337,7 +9485,9 @@ const JgroupBankId$1 = /*@__PURE__*/ proxyCustomElement(class JgroupBankId exten
         "isCancelling": [32],
         "statusHintCode": [32],
         "status": [32],
-        "qrCodeImageUrl": [32]
+        "qrCodeImageUrl": [32],
+        "qrStartedAt": [32],
+        "now": [32]
     }, [[4, "visibilitychange", "handleVisibilityChange"]], {
         "type": ["validateType"],
         "signUrl": ["validateSignUrl"],
@@ -9347,6 +9497,10 @@ const JgroupBankId$1 = /*@__PURE__*/ proxyCustomElement(class JgroupBankId exten
     }]);
 // A remembered transaction older than this is ignored: BankID orders expire well before it.
 JgroupBankId$1.RESUME_MAX_AGE_MS = 10 * 60 * 1000;
+// BankID's QR order must be scanned within 30 seconds of being created; after that it is gone.
+JgroupBankId$1.QR_SECONDS = 30;
+// Hint codes BankID sends before the QR code has been scanned; any other means it has been.
+JgroupBankId$1.WAITING_FOR_SCAN = [null, 'outstandingTransaction', 'noClient'];
 function defineCustomElement$1() {
     if (typeof customElements === "undefined") {
         return;

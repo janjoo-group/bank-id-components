@@ -1,4 +1,4 @@
-import { h } from './index-e428309d.js';
+import { h } from './index-d6831cdb.js';
 
 // Inter (OFL-1.1 licensed, https://github.com/rsms/inter), self-hosted so
 // the widget's text renders identically everywhere it's embedded instead
@@ -4778,4 +4778,4 @@ const BankIdLogo = ({ color, size = 32 }) => (h("svg", { width: typeof size === 
 
 export { Alert as A, CancelButton as C, StartButton as S, registerInterFont as r };
 
-//# sourceMappingURL=components-16aba6cb.js.map
+//# sourceMappingURL=components-76cc9413.js.map

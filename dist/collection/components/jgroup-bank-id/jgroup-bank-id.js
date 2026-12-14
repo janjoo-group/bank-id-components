@@ -27,6 +27,7 @@ export class JgroupBankId {
         this.language = 'sv';
         this.authorization = undefined;
         this.resume = false;
+        this.showTimeLeft = true;
         this.flowType = undefined;
         this.isMobileOrTablet = false;
         this.isStarting = false;
@@ -36,6 +37,8 @@ export class JgroupBankId {
         this.statusHintCode = null;
         this.status = null;
         this.qrCodeImageUrl = null;
+        this.qrStartedAt = null;
+        this.now = Date.now();
     }
     /** Watchers for prop validation */
     validateType(newValue) {
@@ -100,6 +103,8 @@ export class JgroupBankId {
         const remembered = this.resume ? this.rememberedTransaction() : null;
         if (remembered !== null) {
             this.flowType = remembered.flowType;
+            this.qrStartedAt = remembered.flowType === 'qr' ? remembered.startedAt : null;
+            this.startTicker();
             this.currentTransactionId = remembered.transactionId;
             this.isInProgress = true;
             this.isResumed = true;
@@ -129,11 +134,49 @@ export class JgroupBankId {
         // With block, the column is the container's full width instead.
         h("div", { class: this.block ? 'grid' : 'grid justify-center' }, h(StartButton, { isOutlined: false, block: this.block, rounded: this.rounded, onClick: this.init, isLoading: this.isStarting && !this.isStartingOnAnotherDevice, text: this.flowType === 'qr' && !this.isStartingOnAnotherDevice
                 ? this.t('start-qr')
-                : this.t('start-app') }), this.isMobileOrTablet && (h("div", { class: 'mt-4' }, h(StartButton, { isOutlined: true, rounded: this.rounded, onClick: this.startOnAnotherDevice, isLoading: this.isStarting && this.isStartingOnAnotherDevice, text: this.t('start-qr-another-device') }))))), this.shouldRenderStatusHint && (h(Alert, { message: this.statusHintMessage, type: this.status === 'failed' ? 'error' : 'info', tryAgainButtonText: this.t('try-again'), onTryAgainButtonClick: this.reset, darkTheme: this.darkTheme })), this.shouldRenderQrImage && (h("div", { class: 'w-fit mx-auto mb-4 p-3 rounded-xl animate-fade border bg-[color:var(--jbid-qr-background)] border-[color:var(--jbid-qr-border)]' }, h("img", { src: (_a = this.qrCodeImageUrl) !== null && _a !== void 0 ? _a : undefined, alt: this.t('qr-code-alt'), class: 'block rounded-lg' }))), this.shouldRenderAppInProgressMessage && (h("p", { "data-test-id": 'app-in-progress-message', "aria-live": 'polite', class: 'text-center animate-fade' }, this.t('app-in-progress'))), this.shouldRenderCancelButton && (h("p", { class: 'text-center animate-fade' }, h(CancelButton, { onClick: this.cancel, text: this.t('cancel'), isLoading: this.isCancelling })))));
+                : this.t('start-app') }), this.isMobileOrTablet && (h("div", { class: 'mt-4' }, h(StartButton, { isOutlined: true, rounded: this.rounded, onClick: this.startOnAnotherDevice, isLoading: this.isStarting && this.isStartingOnAnotherDevice, text: this.t('start-qr-another-device') }))))), this.shouldRenderStatusHint && (h(Alert, { message: this.statusHintMessage, type: this.status === 'failed' ? 'error' : 'info', tryAgainButtonText: this.t('try-again'), onTryAgainButtonClick: this.reset, darkTheme: this.darkTheme })), this.shouldRenderQrImage && (h("div", { class: 'w-fit mx-auto mb-4 p-3 rounded-xl animate-fade border bg-[color:var(--jbid-qr-background)] border-[color:var(--jbid-qr-border)]' }, h("img", { src: (_a = this.qrCodeImageUrl) !== null && _a !== void 0 ? _a : undefined, alt: this.t('qr-code-alt'), class: 'block rounded-lg' }))), this.shouldRenderTimeLeft && (h("div", { class: 'w-full max-w-[220px] mx-auto mb-4 animate-fade', "data-test-id": 'time-left' }, h("div", { class: 'h-1.5 rounded-full overflow-hidden bg-[color:var(--jbid-progress-track)]', role: 'progressbar', "aria-label": this.timeLeftText, "aria-valuemin": 0, "aria-valuemax": JgroupBankId.QR_SECONDS, "aria-valuenow": this.secondsLeft }, h("div", { class: 'h-full rounded-full bg-[color:var(--jbid-progress-bar)] transition-[width] duration-1000 ease-linear motion-reduce:transition-none', style: { width: `${(this.secondsLeft / JgroupBankId.QR_SECONDS) * 100}%` } })), h("p", { class: 'mt-2 text-center text-sm text-[color:var(--jbid-muted-text)]' }, this.timeLeftText))), this.shouldRenderAppInProgressMessage && (h("p", { "data-test-id": 'app-in-progress-message', "aria-live": 'polite', class: 'text-center animate-fade' }, this.t('app-in-progress'))), this.shouldRenderCancelButton && (h("p", { class: 'text-center animate-fade' }, h(CancelButton, { onClick: this.cancel, text: this.t('cancel'), isLoading: this.isCancelling })))));
     }
     /** Computed */
     get shouldRenderCancelButton() {
         return this.flowType === 'qr' && (this.isInProgress || this.isCancelling);
+    }
+    get secondsLeft() {
+        if (this.qrStartedAt === null) {
+            return JgroupBankId.QR_SECONDS;
+        }
+        return Math.max(0, JgroupBankId.QR_SECONDS - Math.floor((this.now - this.qrStartedAt) / 1000));
+    }
+    // Only while the QR code waits to be scanned: then the person has their own time in the app.
+    get shouldRenderTimeLeft() {
+        return this.showTimeLeft
+            && this.shouldRenderQrImage
+            && this.qrStartedAt !== null
+            && JgroupBankId.WAITING_FOR_SCAN.includes(this.statusHintCode);
+    }
+    get timeLeftText() {
+        const seconds = this.secondsLeft;
+        if (seconds === 0) {
+            return this.t('qr-time-up');
+        }
+        return this.t(seconds === 1 ? 'qr-time-left-one' : 'qr-time-left').replace('{seconds}', String(seconds));
+    }
+    startTicker() {
+        if (this.ticker === undefined && this.showTimeLeft) {
+            this.now = Date.now();
+            this.ticker = window.setInterval(() => {
+                this.now = Date.now();
+                if (this.secondsLeft === 0) {
+                    this.stopTicker();
+                }
+            }, 1000);
+        }
+    }
+    stopTicker() {
+        window.clearInterval(this.ticker);
+        this.ticker = undefined;
+    }
+    disconnectedCallback() {
+        this.stopTicker();
     }
     get shouldRenderQrImage() {
         return (this.isInProgress &&
@@ -217,6 +260,8 @@ export class JgroupBankId {
         this.isInProgress = true;
         this.rememberTransaction(transactionId);
         if (this.flowType === 'qr') {
+            this.qrStartedAt = Date.now();
+            this.startTicker();
             this.isStarting = false;
             await this.pollCollect(transactionId);
         }
@@ -291,6 +336,8 @@ export class JgroupBankId {
         }
     }
     async reset(skipCancel = false) {
+        this.stopTicker();
+        this.qrStartedAt = null;
         if (this.isInProgress && !skipCancel) {
             this.isCancelling = true;
             await this.post(this.cancelUrl);
@@ -344,7 +391,7 @@ export class JgroupBankId {
                 this.forgetTransaction();
                 return null;
             }
-            return { transactionId: remembered.transactionId, flowType: remembered.flowType };
+            return { transactionId: remembered.transactionId, flowType: remembered.flowType, startedAt: remembered.startedAt };
         }
         catch (_b) {
             return null;
@@ -614,6 +661,24 @@ export class JgroupBankId {
                 "attribute": "resume",
                 "reflect": false,
                 "defaultValue": "false"
+            },
+            "showTimeLeft": {
+                "type": "boolean",
+                "mutable": false,
+                "complexType": {
+                    "original": "true",
+                    "resolved": "boolean",
+                    "references": {}
+                },
+                "required": false,
+                "optional": false,
+                "docs": {
+                    "tags": [],
+                    "text": "Under the QR code, how long is left to scan it: a countdown and a bar. Off with show-time-left=\"false\"."
+                },
+                "attribute": "show-time-left",
+                "reflect": false,
+                "defaultValue": "true"
             }
         };
     }
@@ -627,7 +692,9 @@ export class JgroupBankId {
             "isCancelling": {},
             "statusHintCode": {},
             "status": {},
-            "qrCodeImageUrl": {}
+            "qrCodeImageUrl": {},
+            "qrStartedAt": {},
+            "now": {}
         };
     }
     static get events() {
@@ -708,4 +775,8 @@ export class JgroupBankId {
 }
 // A remembered transaction older than this is ignored: BankID orders expire well before it.
 JgroupBankId.RESUME_MAX_AGE_MS = 10 * 60 * 1000;
+// BankID's QR order must be scanned within 30 seconds of being created; after that it is gone.
+JgroupBankId.QR_SECONDS = 30;
+// Hint codes BankID sends before the QR code has been scanned; any other means it has been.
+JgroupBankId.WAITING_FOR_SCAN = [null, 'outstandingTransaction', 'noClient'];
 //# sourceMappingURL=jgroup-bank-id.js.map

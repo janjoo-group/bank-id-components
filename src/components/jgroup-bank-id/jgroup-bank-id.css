@@ -59,6 +59,10 @@
   --jbid-qr-background: var(--jgroup-bankid-qr-background, #fff);
   --jbid-qr-border: var(--jgroup-bankid-qr-border, #e5e7eb);
 
+  --jbid-progress-track: var(--jgroup-bankid-progress-track, #e5e7eb);
+  --jbid-progress-bar: var(--jgroup-bankid-progress-bar, var(--jgroup-bankid-accent, #1a3e4e));
+  --jbid-muted-text: var(--jgroup-bankid-muted-text, #6b7280);
+
   --jbid-error-background: var(--jgroup-bankid-error-background, #fef2f2);
   --jbid-error-text: var(--jgroup-bankid-error-text, #991b1b);
   --jbid-error-icon-background: var(--jgroup-bankid-error-icon-background, #fee2e2);
@@ -75,6 +79,9 @@
 }
 
 :host([data-theme='dark']) {
+  --jbid-progress-track: var(--jgroup-bankid-progress-track, #404040);
+  --jbid-progress-bar: var(--jgroup-bankid-progress-bar, var(--jgroup-bankid-accent, #e5e5e5));
+  --jbid-muted-text: var(--jgroup-bankid-muted-text, #a3a3a3);
   --jbid-button-background: var(--jgroup-bankid-button-background, #262626);
   --jbid-button-background-hover: var(--jgroup-bankid-button-background-hover, #404040);
   --jbid-button-background-active: var(--jgroup-bankid-button-background-active, #525252);

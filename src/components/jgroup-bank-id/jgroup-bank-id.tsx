@@ -60,6 +60,9 @@ export class JgroupBankId {
   /** Remembers a started transaction in this tab (sessionStorage) and resumes it after a page reload - polling the same transaction instead of starting a new one. Off by default. */
   @Prop() readonly resume = false;
 
+  /** Under the QR code, how long is left to scan it: a countdown and a bar. Off with show-time-left="false". */
+  @Prop() readonly showTimeLeft = true;
+
   /** Watchers for prop validation */
   @Watch('type')
   validateType(newValue: string) {
@@ -132,6 +135,9 @@ export class JgroupBankId {
   @State() statusHintCode: string | null = null;
   @State() status: string | null = null;
   @State() qrCodeImageUrl: string | null = null;
+  // When the QR order was created, and the clock the countdown reads.
+  @State() qrStartedAt: number | null = null;
+  @State() now: number = Date.now();
 
   /** Internal */
   private axios = axios.create({ withCredentials: true, withXSRFToken: true });
@@ -145,6 +151,14 @@ export class JgroupBankId {
 
   // A remembered transaction older than this is ignored: BankID orders expire well before it.
   private static readonly RESUME_MAX_AGE_MS = 10 * 60 * 1000;
+
+  // BankID's QR order must be scanned within 30 seconds of being created; after that it is gone.
+  private static readonly QR_SECONDS = 30;
+
+  // Hint codes BankID sends before the QR code has been scanned; any other means it has been.
+  private static readonly WAITING_FOR_SCAN = [null, 'outstandingTransaction', 'noClient'];
+
+  private ticker: number | undefined;
 
   // Not `translate`: in the custom-elements build this class is the element,
   // and HTMLElement.translate reflects to an attribute. Reads `language` per
@@ -171,6 +185,8 @@ export class JgroupBankId {
 
     if (remembered !== null) {
       this.flowType = remembered.flowType;
+      this.qrStartedAt = remembered.flowType === 'qr' ? remembered.startedAt : null;
+      this.startTicker();
       this.currentTransactionId = remembered.transactionId;
       this.isInProgress = true;
       this.isResumed = true;
@@ -254,6 +270,25 @@ export class JgroupBankId {
           </div>
         )}
 
+        {this.shouldRenderTimeLeft && (
+          <div class='w-full max-w-[220px] mx-auto mb-4 animate-fade' data-test-id='time-left'>
+            <div
+              class='h-1.5 rounded-full overflow-hidden bg-[color:var(--jbid-progress-track)]'
+              role='progressbar'
+              aria-label={this.timeLeftText}
+              aria-valuemin={0}
+              aria-valuemax={JgroupBankId.QR_SECONDS}
+              aria-valuenow={this.secondsLeft}
+            >
+              <div
+                class='h-full rounded-full bg-[color:var(--jbid-progress-bar)] transition-[width] duration-1000 ease-linear motion-reduce:transition-none'
+                style={{ width: `${(this.secondsLeft / JgroupBankId.QR_SECONDS) * 100}%` }}
+              />
+            </div>
+            <p class='mt-2 text-center text-sm text-[color:var(--jbid-muted-text)]'>{this.timeLeftText}</p>
+          </div>
+        )}
+
         {this.shouldRenderAppInProgressMessage && (
           <p
             data-test-id='app-in-progress-message'
@@ -280,6 +315,54 @@ export class JgroupBankId {
   /** Computed */
   private get shouldRenderCancelButton() {
     return this.flowType === 'qr' && (this.isInProgress || this.isCancelling);
+  }
+
+  private get secondsLeft(): number {
+    if (this.qrStartedAt === null) {
+      return JgroupBankId.QR_SECONDS;
+    }
+
+    return Math.max(0, JgroupBankId.QR_SECONDS - Math.floor((this.now - this.qrStartedAt) / 1000));
+  }
+
+  // Only while the QR code waits to be scanned: then the person has their own time in the app.
+  private get shouldRenderTimeLeft() {
+    return this.showTimeLeft
+      && this.shouldRenderQrImage
+      && this.qrStartedAt !== null
+      && JgroupBankId.WAITING_FOR_SCAN.includes(this.statusHintCode);
+  }
+
+  private get timeLeftText(): string {
+    const seconds = this.secondsLeft;
+
+    if (seconds === 0) {
+      return this.t('qr-time-up');
+    }
+
+    return this.t(seconds === 1 ? 'qr-time-left-one' : 'qr-time-left').replace('{seconds}', String(seconds));
+  }
+
+  private startTicker() {
+    if (this.ticker === undefined && this.showTimeLeft) {
+      this.now = Date.now();
+      this.ticker = window.setInterval(() => {
+        this.now = Date.now();
+
+        if (this.secondsLeft === 0) {
+          this.stopTicker();
+        }
+      }, 1000);
+    }
+  }
+
+  private stopTicker() {
+    window.clearInterval(this.ticker);
+    this.ticker = undefined;
+  }
+
+  disconnectedCallback() {
+    this.stopTicker();
   }
 
   private get shouldRenderQrImage() {
@@ -388,6 +471,8 @@ export class JgroupBankId {
     this.isInProgress = true;
     this.rememberTransaction(transactionId);
     if (this.flowType === 'qr') {
+      this.qrStartedAt = Date.now();
+      this.startTicker();
       this.isStarting = false;
       await this.pollCollect(transactionId);
     } else if (this.flowType === 'app') {
@@ -475,6 +560,8 @@ export class JgroupBankId {
   }
 
   private async reset(skipCancel = false) {
+    this.stopTicker();
+    this.qrStartedAt = null;
     if (this.isInProgress && !skipCancel) {
       this.isCancelling = true;
       await this.post(this.cancelUrl);
@@ -524,7 +611,7 @@ export class JgroupBankId {
     }
   }
 
-  private rememberedTransaction(): { transactionId: string; flowType: 'app' | 'qr' } | null {
+  private rememberedTransaction(): { transactionId: string; flowType: 'app' | 'qr'; startedAt: number } | null {
     try {
       const remembered = JSON.parse(window.sessionStorage.getItem(this.resumeStorageKey) ?? 'null');
 
@@ -538,7 +625,7 @@ export class JgroupBankId {
         return null;
       }
 
-      return { transactionId: remembered.transactionId, flowType: remembered.flowType };
+      return { transactionId: remembered.transactionId, flowType: remembered.flowType, startedAt: remembered.startedAt };
     } catch {
       return null;
     }

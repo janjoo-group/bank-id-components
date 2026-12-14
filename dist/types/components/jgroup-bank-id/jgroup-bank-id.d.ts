@@ -32,6 +32,8 @@ export declare class JgroupBankId {
     readonly authorization?: string;
     /** Remembers a started transaction in this tab (sessionStorage) and resumes it after a page reload - polling the same transaction instead of starting a new one. Off by default. */
     readonly resume = false;
+    /** Under the QR code, how long is left to scan it: a countdown and a bar. Off with show-time-left="false". */
+    readonly showTimeLeft = true;
     /** Watchers for prop validation */
     validateType(newValue: string): void;
     validateSignUrl(newValue: string): void;
@@ -50,6 +52,8 @@ export declare class JgroupBankId {
     statusHintCode: string | null;
     status: string | null;
     qrCodeImageUrl: string | null;
+    qrStartedAt: number | null;
+    now: number;
     /** Internal */
     private axios;
     private TAG;
@@ -59,6 +63,9 @@ export declare class JgroupBankId {
     private currentTransactionId;
     private isResumed;
     private static readonly RESUME_MAX_AGE_MS;
+    private static readonly QR_SECONDS;
+    private static readonly WAITING_FOR_SCAN;
+    private ticker;
     private t;
     /** Lifecycle */
     componentWillLoad(): void;
@@ -66,6 +73,12 @@ export declare class JgroupBankId {
     render(): any;
     /** Computed */
     private get shouldRenderCancelButton();
+    private get secondsLeft();
+    private get shouldRenderTimeLeft();
+    private get timeLeftText();
+    private startTicker;
+    private stopTicker;
+    disconnectedCallback(): void;
     private get shouldRenderQrImage();
     private get shouldRenderAppInProgressMessage();
     private get shouldRenderStatusHint();

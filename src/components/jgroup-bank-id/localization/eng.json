@@ -38,5 +38,8 @@
   "hintcode-alreadyInProgress": "An identification or signature is already in progress for your personal identity number. Please try again.",
   "hintcode-requestTimeout": "Something went wrong. Please try again.",
   "hintcode-maintenance": "Something went wrong. Please try again.",
-  "hintcode-internalError": "Something went wrong. Please try again."
+  "hintcode-internalError": "Something went wrong. Please try again.",
+  "qr-time-left": "Scan within {seconds} seconds",
+  "qr-time-left-one": "Scan within 1 second",
+  "qr-time-up": "The time to scan has run out"
 }

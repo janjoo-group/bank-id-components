@@ -48,6 +48,10 @@ export namespace Components {
          */
         "rounded": 'full' | 'md';
         /**
+          * Under the QR code, how long is left to scan it: a countdown and a bar. Off with show-time-left="false".
+         */
+        "showTimeLeft": true;
+        /**
           * Endpoint that starts a signing transaction - required when type is 'sign'.
          */
         "signUrl": string;
@@ -190,6 +194,10 @@ declare namespace LocalJSX {
           * Corner style for the start button and its BankID badge: 'full' (the default) is a pill/circle, 'md' is still visibly rounded (rounded-xl/rounded-lg) but not a full pill/circle.
          */
         "rounded"?: 'full' | 'md';
+        /**
+          * Under the QR code, how long is left to scan it: a countdown and a bar. Off with show-time-left="false".
+         */
+        "showTimeLeft"?: true;
         /**
           * Endpoint that starts a signing transaction - required when type is 'sign'.
          */

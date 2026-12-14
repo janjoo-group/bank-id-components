@@ -38,5 +38,8 @@
   "hintcode-alreadyInProgress": "En identifiering eller underskrift pågår redan för ditt personnummer. Försök igen.",
   "hintcode-requestTimeout": "Något gick fel. Försök igen.",
   "hintcode-maintenance": "Något gick fel. Försök igen.",
-  "hintcode-internalError": "Något gick fel. Försök igen."
+  "hintcode-internalError": "Något gick fel. Försök igen.",
+  "qr-time-left": "Skanna inom {seconds} sekunder",
+  "qr-time-left-one": "Skanna inom 1 sekund",
+  "qr-time-up": "Tiden för att skanna har gått ut"
 }

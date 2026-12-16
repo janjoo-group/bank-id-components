@@ -238,7 +238,8 @@ files and test-only helpers (`src/testing/`) never end up shipped in
 ## Releases
 
 `dist/` is committed, so a release is the build at a tag: run
-`npm run build` and commit the result together with the change.
+`npm run build` and commit the result together with the change. Do it after
+`npm test`, which leaves a build of its own in `dist/`.
 
 Every push to `main` runs the tests (`.github/workflows/tag-release.yml`). If
 it changes the component for its users, the workflow then commits the next

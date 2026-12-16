@@ -23,6 +23,29 @@ layers its own business-logic outcome on top via that response's
 extra key the widget's own success/error branching neither needs nor
 looks at - only the consuming app's own `completed` handler does).
 
+### When the backend cannot answer
+
+A start or a poll that fails is shown as a failed order is: the reason,
+with a "try again" button. Answer with an HTTP error status and
+`{ "error": "code", "message": "text for the person" }`, as
+laravel-bank-id 2 does by itself:
+
+- For BankID's own codes (`alreadyInProgress`, `maintenance`,
+  `internalError`, `requestTimeout`) the widget uses its own text, in its
+  `language`.
+- For any other `error` it shows your `message`.
+- Without an `error` it says that something went wrong, and never shows
+  the `message`: it is then the framework's ("CSRF token mismatch.").
+
+The `cancelled` event is fired at once, so a page that keeps its own "a
+BankID attempt is in progress" state can drop it; its `detail` has the
+`error` and the `message` shown. "Try again" does not fire it again.
+
+If no answer comes at all while an order is open, the widget keeps polling
+for a while (5 polls in a row) before it gives up and cancels the order: on
+a phone the connection often drops for a moment, just when the person is
+in the BankID app.
+
 ## Consuming it
 
 Pin a release: every push to `main` that passes the tests becomes the next
@@ -178,12 +201,13 @@ npm run lint.fix     # eslint src --fix
 `npm start` (`scripts/dev.mjs`) runs the real Stencil dev server alongside a
 small zero-dependency mock of the auth-url/collect-url/cancel-url backend
 (see "The backend half" above), so the whole widget flow - every pending
-hint code, every failure, completion - can be exercised without a real
+hint code, every failure, every error, completion - can be exercised without a real
 `jgroup/laravel-bank-id` backend running anywhere. `src/index.html`'s own
 control panel drives it: prop toggles (type/language/darkTheme/
 autoStartSingleOption) remount the widget, and the state buttons change
 what the mock's `/collect` endpoint returns on its next poll (picked up
-within ~1s, same as the widget's own real poll interval). Nothing from
+within ~1s, same as the widget's own real poll interval). Under "Errors" the
+next start or poll is refused instead, or the connection is cut off. Nothing from
 `scripts/dev.mjs` or the control panel ships in `dist/` - it only runs via
 `npm start`.
 

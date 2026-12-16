@@ -15,7 +15,7 @@
         font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
         display: grid;
         grid-template-columns: 1fr 340px;
-        min-height: 100vh;
+        height: 100vh;
       }
       #stage {
         display: flex;
@@ -68,6 +68,7 @@
       #panel button:hover { background: #f0f0f1; }
       #panel button.danger { color: #b91c1c; }
       #panel button.primary { background: #18181b; color: #fff; border-color: #18181b; }
+      #panel .help { color: #71717a; margin: 0 0 8px; }
       #log {
         font-family: ui-monospace, monospace;
         font-size: 11px;
@@ -132,23 +133,53 @@
 
       <h2>Pending</h2>
       <button data-status="pending" data-hint="outstandingTransaction">Väntar på skanning (outstandingTransaction)</button>
+      <button data-status="pending" data-hint="noClient">Appen inte startad (noClient)</button>
       <button data-status="pending" data-hint="started">Startad (started)</button>
-      <button data-status="pending" data-hint="userSign">Signerar i appen (userSign)</button>
+      <button data-status="pending" data-hint="userStepUp">Väljer extra kontroll (userStepUp)</button>
       <button data-status="pending" data-hint="userMrtd">Fotograferar ID (userMrtd)</button>
+      <button data-status="pending" data-hint="userFace">Ansiktsigenkänning (userFace)</button>
+      <button data-status="pending" data-hint="userSign">Signerar i appen (userSign)</button>
+      <button data-status="pending" data-hint="somethingNew">Okänd kod från BankID (somethingNew)</button>
 
       <h2>Failed</h2>
       <button class="danger" data-status="failed" data-hint="userCancel">Avbruten av användaren (userCancel)</button>
+      <button class="danger" data-status="failed" data-hint="cancelled">Avbruten av en ny order (cancelled)</button>
       <button class="danger" data-status="failed" data-hint="startFailed">Kunde inte starta (startFailed)</button>
       <button class="danger" data-status="failed" data-hint="expiredTransaction">Utgången (expiredTransaction)</button>
       <button class="danger" data-status="failed" data-hint="certificateErr">Certifikatfel (certificateErr)</button>
-      <button class="danger" data-status="failed" data-hint="alreadyInProgress">Redan pågående (alreadyInProgress)</button>
-      <button class="danger" data-status="failed" data-hint="requestTimeout">Timeout (requestTimeout)</button>
-      <button class="danger" data-status="failed" data-hint="maintenance">Underhåll (maintenance)</button>
-      <button class="danger" data-status="failed" data-hint="internalError">Internt fel (internalError)</button>
-      <button class="danger" data-status="failed" data-hint="unknown">Okänt fel (unknown)</button>
+      <button class="danger" data-status="failed" data-hint="notSupportedByUserApp">Appen för gammal (notSupportedByUserApp)</button>
+      <button class="danger" data-status="failed" data-hint="mrtdVerificationFailed">ID-kontroll misslyckades (mrtdVerificationFailed)</button>
+      <button class="danger" data-status="failed" data-hint="facialRecognitionFailed">Ansiktsigenkänning misslyckades (facialRecognitionFailed)</button>
+      <button class="danger" data-status="failed" data-hint="nfcNotSupportedByDevice">Enheten saknar NFC (nfcNotSupportedByDevice)</button>
+      <button class="danger" data-status="failed" data-hint="multipleBankIdsOnDevice">Flera BankID på enheten (multipleBankIdsOnDevice)</button>
+      <button class="danger" data-status="failed" data-hint="stepUpFailed">Extra kontroll misslyckades (stepUpFailed)</button>
+      <button class="danger" data-status="failed" data-hint="somethingNew">Okänd kod från BankID (somethingNew)</button>
+
+      <h2>Errors</h2>
+      <p class="help">The backend cannot answer, as opposed to an order that failed. Each refusal is used once.</p>
+      <div class="row">
+        <label for="refuse-select">Refuse the next</label>
+        <select id="refuse-select">
+          <option value="start">start (auth/sign)</option>
+          <option value="collect">poll (collect)</option>
+        </select>
+      </div>
+      <button class="danger" data-refuse="409" data-error="alreadyInProgress" data-message="Serverns text, som inte ska synas">Redan pågående (409 alreadyInProgress)</button>
+      <button class="danger" data-refuse="503" data-error="maintenance" data-message="Serverns text, som inte ska synas">Underhåll (503 maintenance)</button>
+      <button class="danger" data-refuse="503" data-error="internalError" data-message="Serverns text, som inte ska synas">Internt fel hos BankID (503 internalError)</button>
+      <button class="danger" data-refuse="503" data-error="requestTimeout" data-message="Serverns text, som inte ska synas">Timeout hos BankID (503 requestTimeout)</button>
+      <button class="danger" data-refuse="503" data-error="unavailable" data-message="BankID svarar inte just nu. Försök igen senare.">Med serverns egen text (503 unavailable)</button>
+      <button class="danger" data-refuse="404" data-error="noTransaction" data-message="Det finns ingen pågående identifiering eller underskrift. Försök igen.">Ingen pågående order (404 noTransaction)</button>
+      <button class="danger" data-refuse="419" data-message="CSRF token mismatch.">Utan felkod (419, ramverkets text ska inte synas)</button>
+      <button class="danger" data-refuse="200">Tomt svar (200, laravel-bank-id 1.x)</button>
+      <div class="row">
+        <label for="connection-check">Connection lost (gives up after 5 polls)</label>
+        <input type="checkbox" id="connection-check" />
+      </div>
 
       <h2>Terminal</h2>
       <button class="primary" data-status="complete">✓ Complete now</button>
+      <button data-status="complete" data-app-error="account_not_found">Complete, refused by the app (withData)</button>
 
       <h2>Events</h2>
       <div id="log"></div>
@@ -166,6 +197,8 @@
       const autoStartCheck = document.getElementById('auto-start-check');
       const mobileCheck = document.getElementById('mobile-check');
       const loadingCheck = document.getElementById('loading-check');
+      const refuseSelect = document.getElementById('refuse-select');
+      const connectionCheck = document.getElementById('connection-check');
       const log = document.getElementById('log');
 
       const REAL_USER_AGENT = navigator.userAgent;
@@ -206,7 +239,7 @@
 
         widget.addEventListener('started', (e) => logLine(`started: ${JSON.stringify(e.detail)}`));
         widget.addEventListener('completed', (e) => logLine(`completed: ${JSON.stringify(e.detail)}`));
-        widget.addEventListener('cancelled', () => logLine('cancelled'));
+        widget.addEventListener('cancelled', (e) => logLine(`cancelled${e.detail ? `: ${JSON.stringify(e.detail)}` : ''}`));
 
         widgetHost.appendChild(widget);
 
@@ -221,24 +254,38 @@
         // on screen to explain why Start never resolves.
         setScenario('pending', 'outstandingTransaction', false);
         setHangStart(loadingCheck.checked, false);
+        post('/dev/refusal', {});
+        setConnectionLost(connectionCheck.checked, false);
       }
 
-      async function setScenario(status, hintCode, shouldLog = true) {
-        await fetch(`${MOCK_API}/dev/scenario`, {
+      function post(path, body) {
+        return fetch(`${MOCK_API}${path}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ status, hintCode }),
+          body: JSON.stringify(body),
         });
-        if (shouldLog) logLine(`scenario -> status=${status} hintCode=${hintCode ?? '-'}`);
+      }
+
+      async function setScenario(status, hintCode, shouldLog = true, error = undefined) {
+        await post('/dev/scenario', { status, hintCode, error });
+        if (shouldLog) logLine(`scenario -> status=${status} hintCode=${hintCode ?? '-'}${error ? ` error=${error}` : ''}`);
       }
 
       async function setHangStart(hang, shouldLog = true) {
-        await fetch(`${MOCK_API}/dev/hang-start`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ hang }),
-        });
+        await post('/dev/hang-start', { hang });
         if (shouldLog) logLine(`hang-start -> ${hang}`);
+      }
+
+      async function refuseNext({ refuse, error, message }) {
+        const target = refuseSelect.value;
+        const body = error || message ? { error, message } : undefined;
+        await post('/dev/refusal', { target, status: Number(refuse), body });
+        logLine(`next ${target} -> HTTP ${refuse} ${error ?? '(no error code)'}`);
+      }
+
+      async function setConnectionLost(lost, shouldLog = true) {
+        await post('/dev/connection', { lost });
+        if (shouldLog) logLine(`connection -> ${lost ? 'lost' : 'back'}`);
       }
 
       document.getElementById('remount-button').addEventListener('click', mountWidget);
@@ -248,8 +295,12 @@
       loadingCheck.addEventListener('change', () => setHangStart(loadingCheck.checked));
 
       document.querySelectorAll('#panel button[data-status]').forEach((button) => {
-        button.addEventListener('click', () => setScenario(button.dataset.status, button.dataset.hint));
+        button.addEventListener('click', () => setScenario(button.dataset.status, button.dataset.hint, true, button.dataset.appError));
       });
+      document.querySelectorAll('#panel button[data-refuse]').forEach((button) => {
+        button.addEventListener('click', () => refuseNext(button.dataset));
+      });
+      connectionCheck.addEventListener('change', () => setConnectionLost(connectionCheck.checked));
 
       mountWidget();
     </script>

@@ -21,6 +21,19 @@ let transactionId = null;
 // spinner can be inspected on demand rather than only during the normal
 // ~900ms window.
 let hangStart = false;
+// Set by the control panel's "Errors" section: how the next request to `target` ('start' or
+// 'collect') is refused, as { target, status, body }. Used once, so "try again" then works.
+let refusal = null;
+// The "Connection lost" checkbox: every request to the widget's endpoints is cut off without an
+// answer, until it is unchecked.
+let connectionLost = false;
+
+function takeRefusal(target) {
+  if (refusal?.target !== target) return null;
+  const taken = refusal;
+  refusal = null;
+  return taken;
+}
 
 function delay(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -56,12 +69,16 @@ const mockApi = createServer(async (req, res) => {
   try {
     if (req.method === 'OPTIONS') return send(req, res, 204);
 
+    if (connectionLost && !req.url.startsWith('/dev/')) return req.socket.destroy();
+
     if (req.method === 'POST' && (req.url === '/auth' || req.url === '/sign')) {
       // Mirrors a real start-transaction request's own latency, so the
       // start button's loading spinner is actually visible to look at -
       // or, with hangStart on, never resolves at all.
       if (hangStart) await delay(10 * 60 * 1000);
       else await delay(900);
+      const refused = takeRefusal('start');
+      if (refused) return send(req, res, refused.status, refused.body);
       transactionId = randomUUID();
       scenario = { status: 'pending', hintCode: 'outstandingTransaction' };
       return send(req, res, 200, { autoStartToken: randomUUID(), transactionId });
@@ -72,11 +89,25 @@ const mockApi = createServer(async (req, res) => {
       return send(req, res, 204);
     }
 
+    if (req.method === 'POST' && req.url === '/dev/refusal') {
+      refusal = await readJson(req);
+      return send(req, res, 204);
+    }
+
+    if (req.method === 'POST' && req.url === '/dev/connection') {
+      connectionLost = (await readJson(req)).lost === true;
+      return send(req, res, 204);
+    }
+
     if (req.method === 'POST' && req.url === '/collect') {
+      const refused = takeRefusal('collect');
+      if (refused) return send(req, res, refused.status, refused.body);
       return send(req, res, 200, {
         transactionId,
         status: scenario.status,
         hintCode: scenario.hintCode,
+        // The consuming app's own outcome, as laravel-bank-id's withData() adds it.
+        ...(scenario.error ? { error: scenario.error } : {}),
         // Real BankID QR payloads rotate every second for liveness - the
         // timestamp keeps the rendered QR visibly animating the same way.
         qrCode: `mock.bankid.qr.${transactionId}.${Date.now()}`,

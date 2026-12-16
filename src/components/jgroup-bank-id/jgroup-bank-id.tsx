@@ -19,6 +19,18 @@ import { createTranslateFunction } from './localization';
 import { Alert, StartButton, CancelButton } from './components';
 import axios from 'axios';
 
+/** Why a request got no usable answer. */
+interface RequestFailure {
+  /** The backend's own code for it (BankID's, such as alreadyInProgress), if it gave one. */
+  code: string | null;
+  /** The backend's text for it, for codes this widget has none for. */
+  message: string | null;
+  /** No answer at all: the connection was lost, rather than the request refused. */
+  isConnectionLost: boolean;
+}
+
+type Answer = { data: any; failure: null } | { data: null; failure: RequestFailure };
+
 @Component({
   tag: 'jgroup-bank-id',
   styleUrl: 'jgroup-bank-id.css',
@@ -27,7 +39,7 @@ import axios from 'axios';
 })
 export class JgroupBankId {
   /** Events */
-  /** Fired whenever the widget returns to its idle state - the cancel button, "try again" after a failure, or an unexpected drop mid-flow. Use it to reset any "a BankID attempt is in progress" state a consuming app keeps of its own. */
+  /** Fired when an attempt is over without a result: the cancel button, "try again" after an order that failed, or at once when the backend could not answer - detail is then { error, message }, the code and the text the widget shows. Use it to reset any "a BankID attempt is in progress" state a consuming app keeps of its own. */
   @Event() cancelled!: EventEmitter;
   /** Fired once collect() resolves with a terminal 'complete' status - detail carries the raw collect response, success or business-logic error. */
   @Event() completed!: EventEmitter;
@@ -134,6 +146,8 @@ export class JgroupBankId {
   @State() isCancelling: boolean = false;
   @State() statusHintCode: string | null = null;
   @State() status: string | null = null;
+  // The backend's text for a failure, used when statusHintCode is a code of its own.
+  @State() failureMessage: string | null = null;
   @State() qrCodeImageUrl: string | null = null;
   // When the QR order was created, and the clock the countdown reads.
   @State() qrStartedAt: number | null = null;
@@ -145,6 +159,8 @@ export class JgroupBankId {
   private propsValid = true;
   private propsValidationErrorMessage: string | null = null;
   private isPolling = false;
+  // Set while a failure that `cancelled` has already been fired for is shown.
+  private isFailureReported = false;
   private currentTransactionId: string | null = null;
   // Set when this load picked up a transaction started before a reload (`resume`).
   private isResumed = false;
@@ -157,6 +173,10 @@ export class JgroupBankId {
 
   // Hint codes BankID sends before the QR code has been scanned; any other means it has been.
   private static readonly WAITING_FOR_SCAN = [null, 'outstandingTransaction', 'noClient'];
+
+  // Polls in a row that may get no answer at all before the order is given up: on a phone the
+  // connection often drops for a moment, while the person is in the BankID app.
+  private static readonly MAX_LOST_POLLS = 5;
 
   private ticker: number | undefined;
 
@@ -271,7 +291,10 @@ export class JgroupBankId {
         )}
 
         {this.shouldRenderTimeLeft && (
-          <div class='w-full max-w-[220px] mx-auto mb-4 animate-fade' data-test-id='time-left'>
+          <div
+            class='w-full max-w-[220px] mx-auto mb-4 animate-fade'
+            data-test-id='time-left'
+          >
             <div
               class='h-1.5 rounded-full overflow-hidden bg-[color:var(--jbid-progress-track)]'
               role='progressbar'
@@ -399,9 +422,16 @@ export class JgroupBankId {
     const generic = this.status === 'pending' ? 'hintcode-pending' : 'hintcode-unknown';
     const code = this.statusHintCode ?? '';
 
-    return code === ''
-      ? this.t(generic)
-      : this.t(`hintcode-${this.flowType}-${code}`, `hintcode-${code}`, generic);
+    if (code === '') {
+      return this.t(generic);
+    }
+
+    const own = [`hintcode-${this.flowType}-${code}`, `hintcode-${code}`];
+
+    // translate() answers with the first key itself when it has none of them.
+    return this.failureMessage !== null && this.t(...own) === own[0]
+      ? this.failureMessage
+      : this.t(...own, generic);
   }
 
   private get shouldRenderStartButtons() {
@@ -447,11 +477,11 @@ export class JgroupBankId {
     const url = this.type === 'auth' ? this.authUrl : this.signUrl;
     this.isStarting = true;
 
-    const transaction = await this.post(url);
+    const { data: transaction, failure } = await this.post(url);
 
-    if (!transaction) {
+    if (failure !== null) {
       console.error(`${this.TAG} Failed starting '${this.type}' transaction`);
-      await this.reset();
+      await this.fail(failure);
       return;
     }
 
@@ -485,16 +515,34 @@ export class JgroupBankId {
     if (this.isPolling || !this.isInProgress) return;
 
     this.isPolling = true;
+    let lostPolls = 0;
+    let hasBeenAnswered = false;
 
     while (this.isPolling && !this.isCancelling) {
-      const response = await this.post(this.collectUrl);
+      const { data: response, failure } = await this.post(this.collectUrl);
 
-      if (!response) {
-        console.warn(`${this.TAG} pollCollect returned null`);
-        this.isPolling = false;
-        await this.reset();
+      // Cancelled, and perhaps started again, while waiting for this answer.
+      if (!this.isPolling || this.currentTransactionId !== transactionId) break;
+
+      if (failure !== null) {
+        if (failure.isConnectionLost && ++lostPolls < JgroupBankId.MAX_LOST_POLLS) {
+          await this.delay(1000);
+          continue;
+        }
+
+        // After a reload the server may have dropped the order long ago: nothing has gone wrong
+        // for the person, who can simply start again.
+        if (this.isResumed && !hasBeenAnswered && !failure.isConnectionLost) {
+          await this.reset(true);
+          break;
+        }
+
+        await this.fail(failure);
         break;
       }
+
+      lostPolls = 0;
+      hasBeenAnswered = true;
 
       if (transactionId && response.transactionId !== transactionId) {
         console.error(`${this.TAG} transactionId mismatch`);
@@ -545,6 +593,29 @@ export class JgroupBankId {
     }
   }
 
+  /**
+   * A request that got no usable answer ends the flow as a failed order does: with the reason
+   * and a "try again" button, instead of silently going back to the start button.
+   */
+  private async fail(failure: RequestFailure) {
+    this.stopTicker();
+    this.isPolling = false;
+
+    // The order may still be open at BankID, where nobody is waiting for it any more.
+    if (this.isInProgress) {
+      await this.post(this.cancelUrl);
+    }
+
+    this.forgetTransaction();
+    this.isInProgress = false;
+    this.isStarting = false;
+    this.failureMessage = failure.message;
+    this.status = 'failed';
+    this.statusHintCode = failure.code ?? 'unknown';
+    this.isFailureReported = true;
+    this.cancelled.emit({ error: this.statusHintCode, message: this.statusHintMessage });
+  }
+
   private async cancel() {
     if (this.isCancelling || !this.isInProgress) return;
 
@@ -576,9 +647,16 @@ export class JgroupBankId {
     this.isCancelling = false;
     this.statusHintCode = null;
     this.status = null;
+    this.failureMessage = null;
     this.qrCodeImageUrl = null;
     this.setFlowTypeBasedOnDevice();
     this.isPolling = false;
+
+    // "Try again" after a failure the page was told about when it happened.
+    if (this.isFailureReported) {
+      this.isFailureReported = false;
+      return;
+    }
 
     // Every caller of reset() - the explicit cancel button, the Alert's
     // own "try again" after a failure, a dropped/mismatched poll response
@@ -659,18 +737,39 @@ export class JgroupBankId {
     return encodeURIComponent(`${baseUrl}#initiated=true`);
   }
 
-  private async post(url: string) {
+  private async post(url: string): Promise<Answer> {
     try {
       const response = this.authorization
         ? await this.axios.post(url, undefined, {
             headers: { Authorization: this.authorization },
           })
         : await this.axios.post(url);
-      return response.data;
-    } catch (error) {
+
+      // laravel-bank-id 1.x answers a failure with an empty 200.
+      return response.data
+        ? { data: response.data, failure: null }
+        : { data: null, failure: { code: null, message: null, isConnectionLost: false } };
+    } catch (error: any) {
       console.error(`${this.TAG} request failed`, error);
-      return null;
+
+      return { data: null, failure: this.readFailure(error) };
     }
+  }
+
+  /**
+   * The message is only trusted together with an error code: without one it is the framework's
+   * own ("Server Error", "CSRF token mismatch."), which says nothing to the person.
+   */
+  private readFailure(error: any): RequestFailure {
+    const code = error?.response?.data?.error;
+    const message = error?.response?.data?.message;
+    const hasCode = typeof code === 'string' && code !== '';
+
+    return {
+      code: hasCode ? code : null,
+      message: hasCode && typeof message === 'string' && message !== '' ? message : null,
+      isConnectionLost: error?.response === undefined,
+    };
   }
 
   private delay(ms: number) {

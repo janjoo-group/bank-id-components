@@ -175,7 +175,7 @@ declare namespace LocalJSX {
          */
         "language"?: 'sv' | 'en';
         /**
-          * Fired whenever the widget returns to its idle state - the cancel button, "try again" after a failure, or an unexpected drop mid-flow. Use it to reset any "a BankID attempt is in progress" state a consuming app keeps of its own.
+          * Fired when an attempt is over without a result: the cancel button, "try again" after an order that failed, or at once when the backend could not answer - detail is then { error, message }, the code and the text the widget shows. Use it to reset any "a BankID attempt is in progress" state a consuming app keeps of its own.
          */
         "onCancelled"?: (event: JgroupBankIdCustomEvent<any>) => void;
         /**

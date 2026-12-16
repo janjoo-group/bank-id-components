@@ -1,7 +1,7 @@
 import { EventEmitter } from '../../stencil-public-runtime';
 export declare class JgroupBankId {
     /** Events */
-    /** Fired whenever the widget returns to its idle state - the cancel button, "try again" after a failure, or an unexpected drop mid-flow. Use it to reset any "a BankID attempt is in progress" state a consuming app keeps of its own. */
+    /** Fired when an attempt is over without a result: the cancel button, "try again" after an order that failed, or at once when the backend could not answer - detail is then { error, message }, the code and the text the widget shows. Use it to reset any "a BankID attempt is in progress" state a consuming app keeps of its own. */
     cancelled: EventEmitter;
     /** Fired once collect() resolves with a terminal 'complete' status - detail carries the raw collect response, success or business-logic error. */
     completed: EventEmitter;
@@ -51,6 +51,7 @@ export declare class JgroupBankId {
     isCancelling: boolean;
     statusHintCode: string | null;
     status: string | null;
+    failureMessage: string | null;
     qrCodeImageUrl: string | null;
     qrStartedAt: number | null;
     now: number;
@@ -60,11 +61,13 @@ export declare class JgroupBankId {
     private propsValid;
     private propsValidationErrorMessage;
     private isPolling;
+    private isFailureReported;
     private currentTransactionId;
     private isResumed;
     private static readonly RESUME_MAX_AGE_MS;
     private static readonly QR_SECONDS;
     private static readonly WAITING_FOR_SCAN;
+    private static readonly MAX_LOST_POLLS;
     private ticker;
     private t;
     /** Lifecycle */
@@ -97,6 +100,11 @@ export declare class JgroupBankId {
     private init;
     private handleInitComplete;
     private pollCollect;
+    /**
+     * A request that got no usable answer ends the flow as a failed order does: with the reason
+     * and a "try again" button, instead of silently going back to the start button.
+     */
+    private fail;
     private cancel;
     private reset;
     /** Remembering a started transaction across a reload (the `resume` prop) */
@@ -106,5 +114,10 @@ export declare class JgroupBankId {
     private forgetTransaction;
     private createReturnUrl;
     private post;
+    /**
+     * The message is only trusted together with an error code: without one it is the framework's
+     * own ("Server Error", "CSRF token mismatch."), which says nothing to the person.
+     */
+    private readFailure;
     private delay;
 }

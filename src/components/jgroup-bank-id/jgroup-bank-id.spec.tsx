@@ -118,7 +118,7 @@ describe('jgroup-bank-id: collect() resolving "failed"', () => {
 });
 
 describe('jgroup-bank-id: collect() request itself failing outright', () => {
-  it('resets back to idle instead of leaving a dead QR code on screen', async () => {
+  it('ends the order and says so instead of leaving a dead QR code on screen', async () => {
     const { page, instance } = await newAuthPage();
 
     mockPost.mockResolvedValueOnce({
@@ -128,9 +128,8 @@ describe('jgroup-bank-id: collect() request itself failing outright', () => {
         qrCode: 'qr-data',
       },
     });
-    mockPost.mockRejectedValueOnce(new Error('network error'));
-    // reset() itself posts to cancel-url once isInProgress is still true.
-    mockPost.mockResolvedValueOnce({ data: {} });
+    mockPost.mockRejectedValueOnce({ response: { status: 500, data: { message: 'Server Error' } } });
+    mockPost.mockResolvedValueOnce({ data: {} }); // the cancel-url POST
 
     await start(instance);
     await page.waitForChanges();
@@ -140,7 +139,9 @@ describe('jgroup-bank-id: collect() request itself failing outright', () => {
     // fetched QR code and cancel button on screen looking normal while
     // polling had silently died underneath, with no error shown anywhere.
     expect(instance.isInProgress).toBe(false);
-    expect(startButtonWouldRender(page)).toBe(true);
+    expect(page.root!.shadowRoot!.querySelector('img')).toBeNull();
+    expect(page.root!.shadowRoot!.textContent).toContain('Något gick fel. Försök igen.');
+    expect(mockPost).toHaveBeenLastCalledWith('/cancel');
   });
 });
 

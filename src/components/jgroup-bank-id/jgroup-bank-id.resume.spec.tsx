@@ -89,6 +89,18 @@ describe('jgroup-bank-id: resume', () => {
     expect(stored(page)).toBeNull();
   });
 
+  it('offers a new start, not an error, when the server has no order left after the reload', async () => {
+    mockPost.mockRejectedValue({ response: { status: 404, data: { error: 'noTransaction', message: 'Det finns ingen pågående identifiering.' } } });
+
+    const { page, instance } = await loadWidget('resume', { transactionId: 'txn-1', flowType: 'qr', startedAt: Date.now() });
+
+    expect(postedUrls()).toEqual(['/collect']);
+    expect(instance.isInProgress).toBe(false);
+    expect(page.root!.shadowRoot!.textContent).not.toContain('Det finns ingen');
+    expect(page.root!.shadowRoot!.querySelector('[data-test-id="start-button"]')).not.toBeNull();
+    expect(stored(page)).toBeNull();
+  });
+
   it('ignores a remembered transaction that is too old', async () => {
     const { page, instance } = await loadWidget('resume', { transactionId: 'txn-1', flowType: 'qr', startedAt: Date.now() - 11 * 60 * 1000 });
 

@@ -1,15 +1,18 @@
 name: Tag release
 
 # Consumers pin a tag: an app installs one with npm, or serves its dist/
-# (see the readme's "Consuming it"). Every push to main is a new thing a
-# consumer could pin to, so every push to main gets the next v1.0.x release
-# automatically.
+# (see the readme's "Consuming it"). A push to main that changes the component
+# for them is released automatically, and its commit messages decide the
+# version: see .github/scripts/next-version.sh.
 on:
   push:
     branches: [main]
 
 permissions:
   contents: write
+
+# Two pushes in quick succession must not work out the same version.
+concurrency: release
 
 jobs:
   tag:
@@ -43,18 +46,20 @@ jobs:
       # whatever tag is newest can't pin to something broken.
       - run: npm test
 
-      # The tag goes on a release commit carrying the same version in
-      # package.json, which is what an app installing the tag with npm sees.
-      # Pushed to main too, so main stays at the newest tag and a checkout of
-      # main is always a release. A push made with GITHUB_TOKEN starts no
-      # workflow, so this doesn't run again.
-      - name: Commit, tag and push the next v1.0.x release
+      - name: Work out the next version
         run: |
           git fetch --tags --force
-          latest=$(git tag -l 'v1.0.*' | sed 's/^v1\.0\.//' | sort -n | tail -1)
-          latest=${latest:-0}
-          new_tag="v1.0.$((latest + 1))"
+          new_tag=$(.github/scripts/next-version.sh)
           echo "new_tag=$new_tag" >> "$GITHUB_ENV"
+          echo "${new_tag:-Nothing to release.}"
+
+      # The tag goes on a release commit carrying the same version in
+      # package.json, which is what an app installing the tag with npm sees.
+      # Pushed to main too, so package.json there has the newest version. A push made with GITHUB_TOKEN starts no
+      # workflow, so this doesn't run again.
+      - name: Commit, tag and push the release
+        if: env.new_tag != ''
+        run: |
           npm version "${new_tag#v}" --no-git-tag-version
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
@@ -68,6 +73,7 @@ jobs:
       # "latest" marker in the GitHub UI). Not functionally required, but
       # most past tags here do have one, so this keeps matching that.
       - name: Create a GitHub Release for it
+        if: env.new_tag != ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "$new_tag" --generate-notes

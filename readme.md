@@ -48,8 +48,9 @@ in the BankID app.
 
 ## Consuming it
 
-Pin a release: every push to `main` that passes the tests becomes the next
-`v1.0.x` tag (see [Releases](#releases)). There are two ways to use one.
+Pin a release, never `@latest`: a new one would otherwise go straight to your
+login page, untested. The versions follow semver (see [Releases](#releases)):
+only a new major can require changes in your app. There are two ways to use one.
 
 ### In an app with its own build (Vue, Vite, ...)
 
@@ -236,11 +237,25 @@ files and test-only helpers (`src/testing/`) never end up shipped in
 
 ## Releases
 
-`dist/` is committed, so a release is the build at a tag. Every push to
-`main` runs the tests (`.github/workflows/tag-release.yml`), then commits
-the next version to `package.json` as `chore: release v1.0.x`, tags that
-commit and pushes both back to `main`. Pull before you start on the next
-change.
+`dist/` is committed, so a release is the build at a tag: run
+`npm run build` and commit the result together with the change.
+
+Every push to `main` runs the tests (`.github/workflows/tag-release.yml`). If
+it changes the component for its users, the workflow then commits the next
+version to `package.json` as `chore: release v1.2.3`, tags that commit and
+pushes both back to `main`. Pull before you start on the next change. The
+commit messages since the last release decide the version:
+
+| Commit | Release |
+| --- | --- |
+| `feat!: ...`, or a `BREAKING CHANGE: ...` footer | major |
+| `feat: ...` | minor |
+| `fix: ...`, `perf: ...`, `build: ...` | patch |
+| `docs: ...`, `test: ...`, `ci: ...`, `chore: ...`, `refactor: ...` | none |
+
+A change to a prop, an event (when it fires, or its `detail`), a CSS custom
+property or what the endpoints must answer is breaking if an app has to
+change for it.
 
 ## Local development against a consuming app
 
